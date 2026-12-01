@@ -7,8 +7,14 @@ struct HomeView: View {
     @Bindable var store = store
     Form {
       Section {
-        MacrosSummaryView(macros: store.todaysMacros)
-        
+        //        MacrosSummaryView(macros: store.todaysMacros)
+        MacrosRingsView(
+          macros: store.todaysMacros,
+          target: store.targetMacros
+        )
+      }
+      
+      Section {
         NavigationLink {
           EditMealView()
         } label: {
