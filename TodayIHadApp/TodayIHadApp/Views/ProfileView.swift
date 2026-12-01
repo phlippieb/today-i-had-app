@@ -2,65 +2,93 @@ import SwiftUI
 
 struct ProfileView: View {
   @Environment(Store.self) private var store
+  @Environment(\.dismiss) private var dismiss
+  
+  @State var profile: Profile
+  @State private var isSuggestedValuesConfirmationShown = false
   
   var body: some View {
-    @Bindable var store = store
-    
     Form {
       Section("Body Measurements") {
-        NumericStepper(value: $store.profile.height, kind: .height)
-        NumericStepper(value: $store.profile.weight, kind: .weight)
+        NumericStepper(value: $profile.height, kind: .height)
+        NumericStepper(value: $profile.weight, kind: .weight)
         LabeledContent("BMI") {
           Text(store.profile.bmi.formatted(precision: 1))
             .foregroundStyle(.secondary)
+        }
+        
+        Button {
+          isSuggestedValuesConfirmationShown = true
+        } label: {
+          CardLabel(title: "Update Suggested Daily Targets", systemImage: "wand.and.rays")
+        }
+        .confirmationDialog(
+          "Update daily macro targets to suggested values based on body measurements?",
+          isPresented: $isSuggestedValuesConfirmationShown,
+          titleVisibility: .visible
+        ) {
+          Button("Update", role: .confirm, action: onSetTargetsToSuggestedValues)
+          Button("Cancel", role: .cancel) {}
         }
       }
       
       Section("Calories Daily Target") {
         NumericStepper(
-          value: $store.profile.targetMacros.lowerBound.kcals.toDouble,
+          value: $profile.targetMacros.lowerBound.kcals.toDouble,
           kind: .kcal(.lower)
         )
         NumericStepper(
-          value: $store.profile.targetMacros.upperBound.kcals.toDouble,
+          value: $profile.targetMacros.upperBound.kcals.toDouble,
           kind: .kcal(.upper)
         )
       }
       
       Section("Protein Daily Target") {
         NumericStepper(
-          value: $store.profile.targetMacros.lowerBound.protein.toDouble,
+          value: $profile.targetMacros.lowerBound.protein.toDouble,
           kind: .proteins(.lower)
         )
         NumericStepper(
-          value: $store.profile.targetMacros.upperBound.protein.toDouble,
+          value: $profile.targetMacros.upperBound.protein.toDouble,
           kind: .proteins(.upper)
         )
       }
       
       Section("Carbs Daily Target") {
         NumericStepper(
-          value: $store.profile.targetMacros.lowerBound.carbs.toDouble,
+          value: $profile.targetMacros.lowerBound.carbs.toDouble,
           kind: .carbs(.lower)
         )
         NumericStepper(
-          value: $store.profile.targetMacros.upperBound.carbs.toDouble,
+          value: $profile.targetMacros.upperBound.carbs.toDouble,
           kind: .carbs(.upper)
         )
       }
       
       Section("Fats Daily Target") {
         NumericStepper(
-          value: $store.profile.targetMacros.lowerBound.fats.toDouble,
+          value: $profile.targetMacros.lowerBound.fats.toDouble,
           kind: .fats(.lower)
         )
         NumericStepper(
-          value: $store.profile.targetMacros.upperBound.fats.toDouble,
+          value: $profile.targetMacros.upperBound.fats.toDouble,
           kind: .fats(.upper)
         )
       }
     }
     .navigationTitle("Profile")
+    .toolbar {
+      Button("Save", action: onSave)
+    }
+  }
+  
+  private func onSetTargetsToSuggestedValues() {
+    profile.targetMacros = profile.suggestedTargetMacros
+  }
+  
+  private func onSave() {
+    store.profile = profile
+    dismiss()
   }
 }
 
@@ -80,18 +108,18 @@ private struct NumericStepper: View {
     Stepper(
       kind.label(value.wrappedValue),
       value: value,
-      in: kind.range(),
-      step: kind.step()
+      in: kind.range,
+      step: kind.step
     )
   }
 }
 
 private extension NumericStepper.Kind {
   func label(_ value: Double) -> String {
-    labelPrefix() + "\(value) " + labelUnit()
+    labelPrefix + "\(value.formatted(precision: labelPrecision)) " + labelUnit
   }
   
-  private func labelPrefix() -> String {
+  private var labelPrefix: String {
     switch self {
     case .height: "Height: "
     case .weight: "Weight: "
@@ -100,7 +128,15 @@ private extension NumericStepper.Kind {
     }
   }
   
-  private func labelUnit() -> String {
+  private var labelPrecision: Int {
+    switch self {
+    case .height: 2
+    case .weight: 1
+    default: 0
+    }
+  }
+  
+  private var labelUnit: String {
     switch self {
     case .height: "m"
     case .weight: "kg"
@@ -109,7 +145,7 @@ private extension NumericStepper.Kind {
     }
   }
   
-  func range() -> ClosedRange<Double> {
+  var range: ClosedRange<Double> {
     switch self {
     case .height: 0...2.5
     case .weight: 0...300
@@ -120,7 +156,7 @@ private extension NumericStepper.Kind {
     }
   }
   
-  func step() -> Double {
+  var step: Double {
     switch self {
     case .height: 0.01
     case .weight: 0.1

@@ -5,6 +5,7 @@ import SwiftUI
   var profile = Profile(
     height: 1.7,
     weight: 70,
+    activityLevel: .light,
     targetMacros: .init(
       lowerBound: .unit,
       upperBound: .unit
@@ -38,5 +39,13 @@ extension Store {
   
   func delete(_ offsets: IndexSet) {
     meals.remove(atOffsets: offsets)
+  }
+}
+
+// MARK: - Load suggested target macros
+
+extension Store {
+  func setTargetMacrosToSuggested() {
+    profile.targetMacros = profile.suggestedTargetMacros
   }
 }

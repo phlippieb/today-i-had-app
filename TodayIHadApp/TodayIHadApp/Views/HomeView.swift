@@ -25,7 +25,7 @@ struct HomeView: View {
     }
     .toolbar {
       NavigationLink {
-        ProfileView()
+        ProfileView(profile: store.profile)
       } label: {
         Text("Profile")
       }
