@@ -6,6 +6,21 @@ struct HomeView: View {
   var body: some View {
     @Bindable var store = store
     Form {
+      Section {
+        Section {
+          NavigationLink {
+            EditMealView()
+          } label: {
+            CardLabel(title: "Add meal", systemImage: "plus")
+          }
+          NavigationLink {
+            MealsLogView()
+          } label: {
+            CardLabel(title: "Meal log", systemImage: "list.bullet")
+          }
+        }
+      }
+      
       Section("Me") {
         LabeledNumberField(
           title: "Height (m)",
@@ -80,23 +95,6 @@ struct HomeView: View {
           keyboardType: .numberPad
         )
       }
-    }
-  }
-}
-
-struct LabeledNumberField<Value, Format: ParseableFormatStyle>: View
-where Format.FormatInput == Value, Format.FormatOutput == String {
-  let title: String
-  @Binding var value: Value
-  let format: Format
-  var placeholder = "0"
-  var keyboardType: UIKeyboardType = .decimalPad
-
-  var body: some View {
-    LabeledContent(title) {
-      TextField(placeholder, value: $value, format: format)
-        .keyboardType(keyboardType)
-        .multilineTextAlignment(.trailing)
     }
   }
 }
