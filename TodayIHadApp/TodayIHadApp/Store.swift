@@ -2,9 +2,9 @@ import Observation
 import SwiftUI
 
 @Observable class Store {
-  var myPersonalHealthData = PersonalHealthData(
-    height: 0,
-    weight: 0,
+  var profile = Profile(
+    height: 1.7,
+    weight: 70,
     targetMacros: .init(
       lowerBound: .unit,
       upperBound: .unit

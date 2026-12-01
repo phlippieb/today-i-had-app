@@ -2,7 +2,7 @@ typealias Meters = Double
 typealias Kilograms = Double
 typealias KilogramsPerSquareMeter = Double
 
-struct PersonalHealthData {
+struct Profile {
   var height: Meters
   var weight: Kilograms
   var targetMacros: TargetMacros
@@ -13,7 +13,7 @@ struct TargetMacros {
   var upperBound: Macros
 }
 
-extension PersonalHealthData {
+extension Profile {
   var bmi: KilogramsPerSquareMeter {
     guard height > 0 else { return 0 }
     return weight / (height * height)

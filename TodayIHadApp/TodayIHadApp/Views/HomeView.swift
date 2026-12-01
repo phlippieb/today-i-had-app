@@ -22,80 +22,12 @@ struct HomeView: View {
             .foregroundStyle(.tint)
         }
       }
-      
-      Section("Me") {
-        LabeledNumberField(
-          title: "Height (m)",
-          value: $store.myPersonalHealthData.height,
-          format: .number
-        )
-        LabeledNumberField(
-          title: "Weight (kg)",
-          value: $store.myPersonalHealthData.weight,
-          format: .number
-        )
-        LabeledContent("BMI") {
-          Text(store.myPersonalHealthData.bmi.formatted(precision: 1))
-            .foregroundStyle(.secondary)
-        }
-      }
-      
-      Section("Daily targets") {
-        Text("Calories (kcal)")
-        LabeledNumberField(
-          title: "Lower",
-          value: $store.myPersonalHealthData.targetMacros.lowerBound.kcals,
-          format: .number,
-          keyboardType: .numberPad
-        )
-        LabeledNumberField(
-          title: "Upper",
-          value: $store.myPersonalHealthData.targetMacros.lowerBound.kcals,
-          format: .number,
-          keyboardType: .numberPad
-        )
-        
-        Text("Protein (g)")
-        LabeledNumberField(
-          title: "Lower",
-          value: $store.myPersonalHealthData.targetMacros.lowerBound.protein,
-          format: .number,
-          keyboardType: .numberPad
-        )
-        LabeledNumberField(
-          title: "Upper",
-          value: $store.myPersonalHealthData.targetMacros.upperBound.protein,
-          format: .number,
-          keyboardType: .numberPad
-        )
-        
-        Text("Carbs (g)")
-        LabeledNumberField(
-          title: "Lower",
-          value: $store.myPersonalHealthData.targetMacros.lowerBound.carbs,
-          format: .number,
-          keyboardType: .numberPad
-        )
-        LabeledNumberField(
-          title: "Upper",
-          value: $store.myPersonalHealthData.targetMacros.upperBound.carbs,
-          format: .number,
-          keyboardType: .numberPad
-        )
-        
-        Text("Fats (g)")
-        LabeledNumberField(
-          title: "Lower",
-          value: $store.myPersonalHealthData.targetMacros.lowerBound.fats,
-          format: .number,
-          keyboardType: .numberPad
-        )
-        LabeledNumberField(
-          title: "Upper",
-          value: $store.myPersonalHealthData.targetMacros.upperBound.fats,
-          format: .number,
-          keyboardType: .numberPad
-        )
+    }
+    .toolbar {
+      NavigationLink {
+        ProfileView()
+      } label: {
+        Text("Profile")
       }
     }
   }
