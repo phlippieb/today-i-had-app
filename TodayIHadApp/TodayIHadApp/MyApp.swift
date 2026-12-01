@@ -24,11 +24,12 @@ import SwiftUI
     Task {
       do {
         store.loadTargetMacros()
-        if !userDefaultsManager.get(.didRequestHealthKitAuthorization) {
+        if !userDefaultsManager.get(.didRequestHealthKitAuthorization_v1) {
           try await healthKitManager.requestAuthorization()
-          userDefaultsManager.set(.didRequestHealthKitAuthorization, value: true)
+          userDefaultsManager.set(.didRequestHealthKitAuthorization_v1, value: true)
         }
-        try await store.loadFromHealthKit(healthKitManager)
+        try await store.loadBodyMeasurements(healthKitManager)
+        try await store.loadMeals(manager: healthKitManager)
       } catch {
         healthKitError = error
       }

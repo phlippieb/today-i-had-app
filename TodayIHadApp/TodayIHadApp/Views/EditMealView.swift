@@ -86,12 +86,12 @@ struct EditMealView: View {
   }
   
   private func onSave() {
-    store.save(meal)
+    store.save(meal, manager: HealthKitManager())
     dismiss()
   }
   
   private func onDelete() {
-    store.delete(meal)
+    store.delete(meal, manager: HealthKitManager())
     dismiss()
   }
   

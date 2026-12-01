@@ -23,6 +23,15 @@ import SwiftUI
 // MARK: - Manage body measurements
 
 extension Store {
+  func loadBodyMeasurements(_ manager: HealthKitManager) async throws {
+    if let height = try await manager.getLatestHeight() {
+      bodyMeasurements.height = height
+    }
+    if let weight = try await manager.getLatestWeight() {
+      bodyMeasurements.weight = weight
+    }
+  }
+  
   func save(
     _ bodyMeasurements: BodyMeasurements,
     manager: HealthKitManager
@@ -75,10 +84,15 @@ private extension Int {
   }
 }
 
-// MARK: - Manage Meal state
+// MARK: - Manage Meals state
 
 extension Store {
-  func save(_ meal: Meal) {
+  func loadMeals(manager: HealthKitManager) async throws {
+    let meals = try await manager.getMeals()
+    self.meals = meals
+  }
+  
+  func save(_ meal: Meal, manager: HealthKitManager) {
     if let index = meals.indexOf(meal) {
       meals[index].name = meal.name
       meals[index].date = meal.date
@@ -86,15 +100,37 @@ extension Store {
     } else {
       meals.append(meal)
     }
+    
+    Task {
+      do {
+        let existingMeals = try await manager.getMeals()
+        if existingMeals.contains(where: { $0.id == meal.id }) {
+          try await manager.deleteMeal(meal)
+        }
+        try await manager.saveMeal(meal)
+      } catch {
+        print(error)
+      }
+    }
   }
   
-  func delete(_ meal: Meal) {
+  func delete(_ meal: Meal, manager: HealthKitManager) {
     guard let index = meals.indexOf(meal) else { return }
     meals.remove(at: index)
+    
+    Task {
+      do {
+        try await manager.deleteMeal(meal)
+      } catch {
+        print(error)
+      }
+    }
   }
   
-  func delete(_ offsets: IndexSet) {
-    meals.remove(atOffsets: offsets)
+  func delete(_ offsets: IndexSet, manager: HealthKitManager) {
+    offsets
+      .map { self.meals[$0] }
+      .forEach { delete($0, manager: manager) }
   }
 }
 
@@ -103,18 +139,5 @@ extension Store {
 extension Store {
   func setTargetMacrosToSuggested() {
     targetMacros = bodyMeasurements.suggestedTargetMacros
-  }
-}
-
-// MARK: - Load from HealthKit
-
-extension Store {
-  func loadFromHealthKit(_ manager: HealthKitManager) async throws {
-    if let height = try await manager.getLatestHeight() {
-      bodyMeasurements.height = height
-    }
-    if let weight = try await manager.getLatestWeight() {
-      bodyMeasurements.weight = weight
-    }
   }
 }

@@ -28,7 +28,7 @@ struct MealsLogView: View {
             .onDelete { offsets in
               offsets
                 .map { group.meals[$0] }
-                .forEach { store.delete($0) }
+                .forEach { store.delete($0, manager: HealthKitManager()) }
             }
           } header: {
             Text(group.day.groupHeader)

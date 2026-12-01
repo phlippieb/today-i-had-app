@@ -4,7 +4,9 @@ import Foundation
 
 final class UserDefaultsManager {
   enum Flag: String {
-    case didRequestHealthKitAuthorization
+    /// Increment version when health kit auth request changes.
+    /// Latest change: Added HKObjectType.correlationType(forIdentifier: .food)
+    case didRequestHealthKitAuthorization_v1
   }
   
   func get(_ flag: Flag) -> Bool {
