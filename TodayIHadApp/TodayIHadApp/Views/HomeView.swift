@@ -15,7 +15,7 @@ struct HomeView: View {
           CardLabel(title: "Add meal", systemImage: "plus")
         }
         NavigationLink {
-          MealsLogView()
+          MealsLogView(meals: store.meals)
         } label: {
           CardLabel(title: "Meal log", systemImage: "list.bullet")
         }

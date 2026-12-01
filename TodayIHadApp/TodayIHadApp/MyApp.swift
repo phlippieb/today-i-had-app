@@ -5,11 +5,11 @@ import SwiftUI
   
   var body: some Scene {
     WindowGroup {
-      NavigationView {
+      NavigationStack {
         HomeView()
           .navigationTitle("Today, I had")
-          .environment(store)
       }
+      .environment(store)
     }
   }
 }
