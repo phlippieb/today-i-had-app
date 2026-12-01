@@ -1,5 +1,5 @@
-typealias Kcals = UInt8
-typealias Grams = UInt8
+typealias Kcals = Int
+typealias Grams = Int
 
 struct Macros {
   var kcals: Kcals

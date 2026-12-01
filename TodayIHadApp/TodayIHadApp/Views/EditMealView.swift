@@ -9,11 +9,11 @@ struct EditMealView: View {
   @Environment(\.dismiss) private var dismiss
   
   @State private var meal: Meal
+  @State private var isDeleteConfirmationShown = false
+  
   private let mode: Mode
   private var isSaveDisabled: Bool {
-    false // TODO: Add when saving meal items works:
-//    meal.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-//    || meal.mealItems.isEmpty
+    meal.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
   
   /// - Parameter existingMeal: Pass nil to create a new meal, or an existing meal to edit it.
@@ -45,8 +45,18 @@ struct EditMealView: View {
         }
         
         if mode == .edit {
-          Button(role: .destructive, action: onDelete) {
+          Button(role: .destructive) {
+            isDeleteConfirmationShown = true
+          } label: {
             CardLabel(title: "Delete Meal", systemImage: "trash")
+          }
+          .confirmationDialog(
+            "Delete Meal",
+            isPresented: $isDeleteConfirmationShown,
+            titleVisibility: .visible
+          ) {
+            Button("Delete", role: .destructive, action: onDelete)
+            Button("Cancel", role: .cancel) {}
           }
         }
       }
@@ -62,7 +72,6 @@ struct EditMealView: View {
               MealItemView(mealItem: mealItem)
             }
           }
-          // TODO: Add confirmation (v2)
           .onDelete {
             meal.mealItems.remove(atOffsets: $0)
           }

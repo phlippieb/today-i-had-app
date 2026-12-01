@@ -10,12 +10,13 @@ struct EditMealItemView: View {
   @Environment(\.dismiss) private var dismiss
   
   @State private var mealItem: MealItem
+  @State private var isDeleteConfirmationShown = false
+  
   private let onSaveAction: OnSave
   private let onDeleteAction: OnDelete
-  
   private let mode: Mode
   private var isSaveDisabled: Bool {
-    false // TODO: Implement
+    mealItem.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
   
   init(
@@ -41,13 +42,23 @@ struct EditMealItemView: View {
         LabeledNumberField(title: "Calories (kcal)", value: $mealItem.macros.kcals, format: .number)
         LabeledNumberField(title: "Protein (g)", value: $mealItem.macros.protein, format: .number)
         LabeledNumberField(title: "Carbs (g)", value: $mealItem.macros.carbs, format: .number)
-        LabeledNumberField(title: "Fats (g", value: $mealItem.macros.fats, format: .number)
+        LabeledNumberField(title: "Fats (g)", value: $mealItem.macros.fats, format: .number)
       }
       
       if mode == .edit {
         Section {
-          Button(role: .destructive, action: onDelete) {
+          Button(role: .destructive) {
+            isDeleteConfirmationShown = true
+          } label: {
             CardLabel(title: "Delete Meal Item", systemImage: "trash")
+          }
+          .confirmationDialog(
+            "Delete Meal Item",
+            isPresented: $isDeleteConfirmationShown,
+            titleVisibility: .visible
+          ) {
+            Button("Delete", role: .destructive, action: onDelete)
+            Button("Cancel", role: .cancel) {}
           }
         }
       }

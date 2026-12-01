@@ -1,4 +1,5 @@
 import Observation
+import SwiftUI
 
 @Observable class Store {
   var myPersonalHealthData = PersonalHealthData(
@@ -10,7 +11,11 @@ import Observation
     )
   )
   
-  var meals: [Meal] = []
+  var meals: [Meal]
+  
+  init(meals: [Meal] = []) {
+    self.meals = meals
+  }
 }
 
 // MARK: - Manage Meal state
@@ -29,5 +34,9 @@ extension Store {
   func delete(_ meal: Meal) {
     guard let index = meals.indexOf(meal) else { return }
     meals.remove(at: index)
+  }
+  
+  func delete(_ offsets: IndexSet) {
+    meals.remove(atOffsets: offsets)
   }
 }
