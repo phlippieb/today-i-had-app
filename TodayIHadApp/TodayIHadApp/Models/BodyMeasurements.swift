@@ -2,11 +2,15 @@ typealias Meters = Double
 typealias Kilograms = Double
 typealias KilogramsPerSquareMeter = Double
 
-struct Profile {
+//struct Profile {
+//  var bodyMeasurements: BodyMeasurements
+//  var targetMacros: TargetMacros
+//}
+
+struct BodyMeasurements {
   var height: Meters
   var weight: Kilograms
   var activityLevel: ActivityLevel
-  var targetMacros: TargetMacros
 }
 
 enum ActivityLevel {
@@ -18,7 +22,7 @@ struct TargetMacros {
   var upperBound: Macros
 }
 
-extension Profile {
+extension BodyMeasurements {
   var bmi: KilogramsPerSquareMeter {
     guard height > 0 else { return 0 }
     return weight / (height * height)

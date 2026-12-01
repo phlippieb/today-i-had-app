@@ -4,19 +4,25 @@ struct ProfileView: View {
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
   
-  @State var profile: Profile
+  @State var bodyMeasurements: BodyMeasurements
+  @State var targetMacros: TargetMacros
   @State private var isSuggestedValuesConfirmationShown = false
+  @State private var healthKitError: Error?
+  
+  private var healthKitmanager = HealthKitManager()
   
   var body: some View {
     Form {
       Section("Body Measurements") {
-        NumericStepper(value: $profile.height, kind: .height)
-        NumericStepper(value: $profile.weight, kind: .weight)
+        NumericStepper(value: $bodyMeasurements.height, kind: .height)
+        NumericStepper(value: $bodyMeasurements.weight, kind: .weight)
         LabeledContent("BMI") {
-          Text(store.profile.bmi.formatted(precision: 1))
+          Text(bodyMeasurements.bmi.formatted(precision: 1))
             .foregroundStyle(.secondary)
         }
-        
+      }
+      
+      Section {
         Button {
           isSuggestedValuesConfirmationShown = true
         } label: {
@@ -30,48 +36,54 @@ struct ProfileView: View {
           Button("Update", role: .confirm, action: onSetTargetsToSuggestedValues)
           Button("Cancel", role: .cancel) {}
         }
+        
+        Button {
+          onRequestHealthKitAuthorization()
+        } label: {
+          CardLabel(title: "Enable HealthKit", systemImage: "heart")
+        }
       }
       
       Section("Calories Daily Target") {
         NumericStepper(
-          value: $profile.targetMacros.lowerBound.kcals.toDouble,
+          value: $targetMacros.lowerBound.kcals.toDouble,
           kind: .kcal(.lower)
         )
         NumericStepper(
-          value: $profile.targetMacros.upperBound.kcals.toDouble,
+          value: $targetMacros.upperBound.kcals.toDouble,
           kind: .kcal(.upper)
         )
       }
       
       Section("Protein Daily Target") {
         NumericStepper(
-          value: $profile.targetMacros.lowerBound.protein.toDouble,
+          value: $targetMacros.lowerBound.protein.toDouble,
           kind: .proteins(.lower)
         )
         NumericStepper(
-          value: $profile.targetMacros.upperBound.protein.toDouble,
+          value: $targetMacros.upperBound.protein.toDouble,
           kind: .proteins(.upper)
         )
       }
       
       Section("Carbs Daily Target") {
         NumericStepper(
-          value: $profile.targetMacros.lowerBound.carbs.toDouble,
+          value: $targetMacros.lowerBound.carbs.toDouble,
           kind: .carbs(.lower)
         )
         NumericStepper(
-          value: $profile.targetMacros.upperBound.carbs.toDouble,
+          value: $targetMacros.upperBound.carbs.toDouble,
           kind: .carbs(.upper)
         )
       }
       
       Section("Fats Daily Target") {
         NumericStepper(
-          value: $profile.targetMacros.lowerBound.fats.toDouble,
+          value: $targetMacros.lowerBound.fats.toDouble,
           kind: .fats(.lower)
         )
         NumericStepper(
-          value: $profile.targetMacros.upperBound.fats.toDouble,
+          value: $targetMacros.upperBound.fats.toDouble,
           kind: .fats(.upper)
         )
       }
@@ -80,14 +92,30 @@ struct ProfileView: View {
     .toolbar {
       Button("Save", action: onSave)
     }
+    .alert(error: $healthKitError) {
+      Button("OK") { healthKitError = nil }
+    }
   }
   
   private func onSetTargetsToSuggestedValues() {
-    profile.targetMacros = profile.suggestedTargetMacros
+    targetMacros = bodyMeasurements.suggestedTargetMacros
+  }
+  
+  private func onRequestHealthKitAuthorization() {
+    Task {
+      do {
+        try await healthKitmanager.requestAuthorization()
+      } catch {
+        healthKitError = error
+      }
+    }
   }
   
   private func onSave() {
-    store.profile = profile
+    store.save(targetMacros)
+    Task {
+      try? await store.save(bodyMeasurements, manager: HealthKitManager())
+    }
     dismiss()
   }
 }

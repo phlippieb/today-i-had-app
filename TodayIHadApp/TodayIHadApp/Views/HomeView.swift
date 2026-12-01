@@ -25,7 +25,10 @@ struct HomeView: View {
     }
     .toolbar {
       NavigationLink {
-        ProfileView(profile: store.profile)
+        ProfileView(
+          bodyMeasurements: store.bodyMeasurements,
+          targetMacros: store.targetMacros
+        )
       } label: {
         Text("Profile")
       }
