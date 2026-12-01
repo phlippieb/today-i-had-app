@@ -7,17 +7,17 @@ struct HomeView: View {
     @Bindable var store = store
     Form {
       Section {
-        Section {
-          NavigationLink {
-            EditMealView()
-          } label: {
-            CardLabel(title: "Add meal", systemImage: "plus")
-          }
-          NavigationLink {
-            MealsLogView()
-          } label: {
-            CardLabel(title: "Meal log", systemImage: "list.bullet")
-          }
+        MacrosSummaryView(macros: store.todaysMacros)
+        
+        NavigationLink {
+          EditMealView()
+        } label: {
+          CardLabel(title: "Add meal", systemImage: "plus")
+        }
+        NavigationLink {
+          MealsLogView()
+        } label: {
+          CardLabel(title: "Meal log", systemImage: "list.bullet")
         }
       }
       
@@ -33,7 +33,7 @@ struct HomeView: View {
           format: .number
         )
         LabeledContent("BMI") {
-          Text(store.myPersonalHealthData.bmi.formatted)
+          Text(store.myPersonalHealthData.bmi.formatted(precision: 1))
             .foregroundStyle(.secondary)
         }
       }
@@ -99,8 +99,17 @@ struct HomeView: View {
   }
 }
 
-private extension KilogramsPerSquareMeter {
-  var formatted: String {
-    "\(self.formatted(.number.precision(.fractionLength(1))))"
+private extension Store {
+  var todaysMacros: Macros {
+    meals
+      .filter { $0.date.isToday }
+      .map { $0.totalMacros }
+      .reduce(.unit) { $0.adding($1) }
+  }
+}
+
+private extension Date {
+  var isToday: Bool {
+    true // TODO: Implement
   }
 }
