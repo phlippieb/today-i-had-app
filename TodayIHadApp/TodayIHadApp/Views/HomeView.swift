@@ -7,24 +7,16 @@ struct HomeView: View {
     @Bindable var store = store
     Form {
       Section("Me") {
-        LabeledContent("Height (m)") {
-          TextField(
-            "0",
-            value: $store.myPersonalHealthData.height,
-            format: .number
-          )
-          .keyboardType(.decimalPad)
-          .multilineTextAlignment(.trailing)
-        }
-        LabeledContent("Weight (kg)") {
-          TextField(
-            "0",
-            value: $store.myPersonalHealthData.weight,
-            format: .number
-          )
-          .keyboardType(.decimalPad)
-          .multilineTextAlignment(.trailing)
-        }
+        LabeledNumberField(
+          title: "Height (m)",
+          value: $store.myPersonalHealthData.height,
+          format: .number
+        )
+        LabeledNumberField(
+          title: "Weight (kg)",
+          value: $store.myPersonalHealthData.weight,
+          format: .number
+        )
         LabeledContent("BMI") {
           Text(store.myPersonalHealthData.bmi.formatted)
             .foregroundStyle(.secondary)
@@ -33,17 +25,78 @@ struct HomeView: View {
       
       Section("Daily targets") {
         Text("Calories (kcal)")
-        LabeledContent("Lower") {
-          TextField(
-            "0",
-            value: $store.myPersonalHealthData.targetMacros.lowerBound.kcals,
-            format: .number
-          )
-          .keyboardType(.numberPad)
-          .multilineTextAlignment(.trailing)
-        }
+        LabeledNumberField(
+          title: "Lower",
+          value: $store.myPersonalHealthData.targetMacros.lowerBound.kcals,
+          format: .number,
+          keyboardType: .numberPad
+        )
+        LabeledNumberField(
+          title: "Upper",
+          value: $store.myPersonalHealthData.targetMacros.lowerBound.kcals,
+          format: .number,
+          keyboardType: .numberPad
+        )
         
+        Text("Protein (g)")
+        LabeledNumberField(
+          title: "Lower",
+          value: $store.myPersonalHealthData.targetMacros.lowerBound.protein,
+          format: .number,
+          keyboardType: .numberPad
+        )
+        LabeledNumberField(
+          title: "Upper",
+          value: $store.myPersonalHealthData.targetMacros.lowerBound.protein,
+          format: .number,
+          keyboardType: .numberPad
+        )
+        
+        Text("Carbs (g)")
+        LabeledNumberField(
+          title: "Lower",
+          value: $store.myPersonalHealthData.targetMacros.lowerBound.carbs,
+          format: .number,
+          keyboardType: .numberPad
+        )
+        LabeledNumberField(
+          title: "Upper",
+          value: $store.myPersonalHealthData.targetMacros.lowerBound.carbs,
+          format: .number,
+          keyboardType: .numberPad
+        )
+        
+        Text("Fats (g)")
+        LabeledNumberField(
+          title: "Lower",
+          value: $store.myPersonalHealthData.targetMacros.lowerBound.fats,
+          format: .number,
+          keyboardType: .numberPad
+        )
+        LabeledNumberField(
+          title: "Upper",
+          value: $store.myPersonalHealthData.targetMacros.lowerBound.fats,
+          format: .number,
+          keyboardType: .numberPad
+        )
       }
+    }
+  }
+}
+
+struct LabeledNumberField<Value, Format: ParseableFormatStyle>: View
+where Format.FormatInput == Value, Format.FormatOutput == String {
+  let title: String
+  @Binding var value: Value
+  let format: Format
+  var placeholder = "0"
+  var keyboardType: UIKeyboardType = .decimalPad
+
+  var body: some View {
+    LabeledContent(title) {
+      TextField(placeholder, value: $value, format: format)
+        .keyboardType(keyboardType)
+        .multilineTextAlignment(.trailing)
     }
   }
 }
