@@ -13,11 +13,13 @@ struct HomeView: View {
           EditMealView()
         } label: {
           CardLabel(title: "Add meal", systemImage: "plus")
+            .foregroundStyle(.tint)
         }
         NavigationLink {
-          MealsLogView(meals: store.meals)
+          MealsLogView()
         } label: {
           CardLabel(title: "Meal log", systemImage: "list.bullet")
+            .foregroundStyle(.tint)
         }
       }
       
@@ -62,7 +64,7 @@ struct HomeView: View {
         )
         LabeledNumberField(
           title: "Upper",
-          value: $store.myPersonalHealthData.targetMacros.lowerBound.protein,
+          value: $store.myPersonalHealthData.targetMacros.upperBound.protein,
           format: .number,
           keyboardType: .numberPad
         )
@@ -76,7 +78,7 @@ struct HomeView: View {
         )
         LabeledNumberField(
           title: "Upper",
-          value: $store.myPersonalHealthData.targetMacros.lowerBound.carbs,
+          value: $store.myPersonalHealthData.targetMacros.upperBound.carbs,
           format: .number,
           keyboardType: .numberPad
         )
@@ -90,7 +92,7 @@ struct HomeView: View {
         )
         LabeledNumberField(
           title: "Upper",
-          value: $store.myPersonalHealthData.targetMacros.lowerBound.fats,
+          value: $store.myPersonalHealthData.targetMacros.upperBound.fats,
           format: .number,
           keyboardType: .numberPad
         )
@@ -102,14 +104,8 @@ struct HomeView: View {
 private extension Store {
   var todaysMacros: Macros {
     meals
-      .filter { $0.date.isToday }
+      .filter { Calendar.current.isDateInToday($0.date) }
       .map { $0.totalMacros }
       .reduce(.unit) { $0.adding($1) }
-  }
-}
-
-private extension Date {
-  var isToday: Bool {
-    true // TODO: Implement
   }
 }

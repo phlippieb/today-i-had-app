@@ -32,18 +32,20 @@ struct EditMealView: View {
         DatePicker("Time", selection: $meal.date, displayedComponents: .hourAndMinute)
       }
       
+      Section("Totals") {
+        MacrosSummaryView(macros: meal.totalMacros)
+      }
+      
       Section {
         NavigationLink {
           EditMealItemView(onSave: onSaveMealItem(_:)) {}
         } label: {
           CardLabel(title: "Add Meal Item", systemImage: "plus.circle")
+            .foregroundStyle(.tint)
         }
         
         if mode == .edit {
-          Button {
-            onDelete()
-          } label: {
-            // TODO: Make destructive
+          Button(role: .destructive, action: onDelete) {
             CardLabel(title: "Delete Meal", systemImage: "trash")
           }
         }
@@ -67,7 +69,7 @@ struct EditMealView: View {
         }
       }
     }
-    .navigationTitle("Add meal")
+    .navigationTitle(mode.titleText)
     .toolbar {
       Button(mode.saveText, action: onSave)
         .disabled(isSaveDisabled)
@@ -113,10 +115,13 @@ struct MealItemView: View {
 }
 
 private extension EditMealView.Mode {
-  var saveText: String {
+  var titleText: String {
     switch self {
     case .add: "Add Meal"
-    case .edit: "Update Meal"
+    case .edit: "Edit Meal"
     }
+  }
+  var saveText: String {
+    "Save"
   }
 }

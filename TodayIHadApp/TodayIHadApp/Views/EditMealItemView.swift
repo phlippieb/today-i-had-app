@@ -46,14 +46,13 @@ struct EditMealItemView: View {
       
       if mode == .edit {
         Section {
-          Button(action: onDelete) {
-            // TODO: Make destructive
+          Button(role: .destructive, action: onDelete) {
             CardLabel(title: "Delete Meal Item", systemImage: "trash")
           }
         }
       }
     }
-    .navigationTitle("Add Meal Item")
+    .navigationTitle(mode.titleText)
     .toolbar {
       Button(mode.saveText, action: onSave)
         .disabled(isSaveDisabled)
@@ -73,10 +72,13 @@ struct EditMealItemView: View {
 }
 
 private extension EditMealItemView.Mode {
-  var saveText: String {
+  var titleText: String {
     switch self {
     case .add: "Add Meal Item"
     case .edit: "Update Meal Item"
     }
+  }
+  var saveText: String {
+    "Save"
   }
 }
