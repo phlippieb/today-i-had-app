@@ -24,6 +24,9 @@ import SwiftUI
 
 extension Store {
   func loadBodyMeasurements(_ manager: HealthKitManager) async throws {
+    if let activityLevel = UserDefaultsManager().get(.activityLevel) {
+      bodyMeasurements.activityLevel = activityLevel
+    }
     if let height = try await manager.getLatestHeight() {
       bodyMeasurements.height = height
     }
@@ -38,6 +41,8 @@ extension Store {
   ) async throws {
     // Update local values
     self.bodyMeasurements = bodyMeasurements
+    
+    UserDefaultsManager().set(.activityLevel, value: bodyMeasurements.activityLevel)
     
     // Manager only writes if the value is different from the latest stored.
     try await manager.setHeight(bodyMeasurements.height)

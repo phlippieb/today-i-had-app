@@ -2,19 +2,15 @@ typealias Meters = Double
 typealias Kilograms = Double
 typealias KilogramsPerSquareMeter = Double
 
-//struct Profile {
-//  var bodyMeasurements: BodyMeasurements
-//  var targetMacros: TargetMacros
-//}
-
 struct BodyMeasurements {
   var height: Meters
   var weight: Kilograms
   var activityLevel: ActivityLevel
 }
 
-enum ActivityLevel {
+enum ActivityLevel: Int, CaseIterable, Identifiable {
   case light, moderate, heavy
+  var id: Self { self }
 }
 
 struct TargetMacros {
@@ -40,14 +36,14 @@ extension TargetMacros {
     case .moderate: 30 * weight ... 35 * weight
     case .heavy: 35 * weight ... 40 * weight
     }
-    let kcalsMid = (kcals.upperBound - kcals.lowerBound)/2
+    let kcalsMid = (kcals.upperBound + kcals.lowerBound)/2
     
     let proteins = switch activityLevel {
     case .light: 0.8 * weight ... 1.2 * weight
     case .moderate: 1.2 * weight ... 2 * weight
     case .heavy: 2 * weight ... 2.5 * weight
     }
-    let proteinsMid = (proteins.upperBound - proteins.lowerBound)/2
+    let proteinsMid = (proteins.upperBound + proteins.lowerBound)/2
     
     let fats = 0.2 * proteinsMid ... 0.35 * proteinsMid
     

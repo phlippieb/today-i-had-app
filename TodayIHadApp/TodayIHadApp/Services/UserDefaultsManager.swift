@@ -36,3 +36,20 @@ extension UserDefaultsManager {
     UserDefaults.standard.set(value, forKey: targetMacro.rawValue)
   }
 }
+
+// MARK: ActivityLevel
+
+extension UserDefaultsManager {
+  enum ActivityLevelKey: String {
+    case activityLevel
+  }
+  
+  func get(_ activityLevel: ActivityLevelKey) -> ActivityLevel? {
+    let rawValue = UserDefaults.standard.integer(forKey: activityLevel.rawValue)
+    return ActivityLevel(rawValue: rawValue)
+  }
+  
+  func set(_ activityLevel: ActivityLevelKey, value: ActivityLevel) {
+    UserDefaults.standard.set(value.rawValue, forKey: activityLevel.rawValue)
+  }
+}

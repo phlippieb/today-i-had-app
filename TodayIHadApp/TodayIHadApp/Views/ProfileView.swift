@@ -16,6 +16,14 @@ struct ProfileView: View {
       Section("Body Measurements") {
         NumericStepper(value: $bodyMeasurements.height, kind: .height)
         NumericStepper(value: $bodyMeasurements.weight, kind: .weight)
+        
+        Picker("Activity level", selection: $bodyMeasurements.activityLevel) {
+          ForEach(ActivityLevel.allCases) { level in
+            Text(level.title)
+              .tag(level)
+          }
+        }
+        
         LabeledContent("BMI") {
           Text(bodyMeasurements.bmi.formatted(precision: 1))
             .foregroundStyle(.secondary)
@@ -200,6 +208,16 @@ private extension Binding<Int> {
       Double(self.wrappedValue)
     } set: {
       self.wrappedValue = Int($0)
+    }
+  }
+}
+
+private extension ActivityLevel {
+  var title: String {
+    switch self {
+    case .light: "Light"
+    case .moderate: "Moderate"
+    case .heavy: "Heavy"
     }
   }
 }
