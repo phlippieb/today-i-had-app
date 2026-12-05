@@ -54,6 +54,7 @@
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "TodayIHadApp/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Today, I had",
         "INFOPLIST_KEY_NSHealthShareUsageDescription": "Read your nutrition data to display your daily macro intake.",
         "INFOPLIST_KEY_NSHealthUpdateUsageDescription": "Write your nutrition data.",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
