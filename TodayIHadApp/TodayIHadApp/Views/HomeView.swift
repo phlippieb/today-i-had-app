@@ -8,23 +8,40 @@ struct HomeView: View {
     @Bindable var store = store
     Form {
       Section {
-        MacrosRingsView(
+        MacrosLinesView(
           macros: store.todaysMacros,
           target: .init(macros: store.targetMacros)
         )
       }
       
       Section {
+        ForEach(store.meals.filter {
+          Calendar.current.isDateInToday($0.date)
+        }) { meal in
+          NavigationLink {
+            EditMealView(editing: meal)
+          } label: {
+            MealRowItem(meal: meal)
+          }
+        }
         NavigationLink {
           EditMealView()
         } label: {
           CardLabel(title: "Add meal", systemImage: "plus")
             .foregroundStyle(.tint)
         }
+      } header: {
+        HStack {
+          Image(systemName: "sun.min")
+          Text("Today's Meals")
+        }
+      }
+      
+      Section {
         NavigationLink {
           MealsLogView()
         } label: {
-          CardLabel(title: "Meal log", systemImage: "list.bullet")
+          CardLabel(title: "All Meals", systemImage: "list.bullet")
             .foregroundStyle(.tint)
         }
       }

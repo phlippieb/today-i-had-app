@@ -21,7 +21,7 @@ struct MealsLogView: View {
               NavigationLink {
                 EditMealView(editing: meal)
               } label: {
-                MealView(meal: meal)
+                MealRowItem(meal: meal)
               }
             }
             .onDelete { offsets in
@@ -35,19 +35,6 @@ struct MealsLogView: View {
         }
       }
       .navigationTitle("Meals log")
-    }
-  }
-}
-
-private struct MealView: View {
-  let meal: Meal
-  
-  var body: some View {
-    VStack(alignment: .leading) {
-      Text(meal.name)
-        .font(.headline)
-      Spacer()
-      MacrosSummaryView(macros: meal.macrosTotal)
     }
   }
 }
