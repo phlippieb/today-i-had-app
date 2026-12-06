@@ -17,6 +17,9 @@
     }, {
       "kind": "local",
       "path": "../Models",
+    }, {
+      "kind": "local",
+      "path": "../Domain",
     },
   ],
   "files": [
@@ -55,6 +58,9 @@
       ],
       "package-product-members": [
         {
+          "product-name": "Domain",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "Health",
           "build-phase": { "build-phase": "frameworks" },
         }, {
