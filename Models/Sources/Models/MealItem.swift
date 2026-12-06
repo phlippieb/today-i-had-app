@@ -11,3 +11,9 @@ public struct MealItem: Identifiable {
     self.macros = macros
   }
 }
+
+public extension Array where Element == MealItem {
+  func indexOf(_ other: MealItem) -> Int? {
+    firstIndex(where: { $0.id == other.id })
+  }
+}

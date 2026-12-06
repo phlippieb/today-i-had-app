@@ -1,4 +1,7 @@
 import SwiftUI
+import Models
+import struct Health.Health
+import Domain
 
 struct ProfileView: View {
   @Environment(Store.self) private var store
@@ -9,13 +12,11 @@ struct ProfileView: View {
   @State private var isSuggestedValuesConfirmationShown = false
   @State private var healthKitError: Error?
   
-  private var healthKitmanager = HealthKitManager()
-  
   var body: some View {
     Form {
       Section("Body Measurements") {
-        NumericStepper(value: $bodyMeasurements.height, kind: .height)
-        NumericStepper(value: $bodyMeasurements.weight, kind: .weight)
+        NumericStepper(value: $bodyMeasurements.height.meter, kind: .height)
+        NumericStepper(value: $bodyMeasurements.weight.kilogram, kind: .weight)
         
         Picker("Activity level", selection: $bodyMeasurements.activityLevel) {
           ForEach(ActivityLevel.allCases) { level in
@@ -54,44 +55,44 @@ struct ProfileView: View {
       
       Section("Calories Daily Target") {
         NumericStepper(
-          value: $targetMacros.lowerBound.kcals.toDouble,
+          value: $targetMacros.lowerBound.calories.kcal,
           kind: .kcal(.lower)
         )
         NumericStepper(
-          value: $targetMacros.upperBound.kcals.toDouble,
+          value: $targetMacros.upperBound.calories.kcal,
           kind: .kcal(.upper)
         )
       }
       
       Section("Protein Daily Target") {
         NumericStepper(
-          value: $targetMacros.lowerBound.protein.toDouble,
+          value: $targetMacros.lowerBound.proteins.gram,
           kind: .proteins(.lower)
         )
         NumericStepper(
-          value: $targetMacros.upperBound.protein.toDouble,
+          value: $targetMacros.upperBound.proteins.gram,
           kind: .proteins(.upper)
         )
       }
       
       Section("Carbs Daily Target") {
         NumericStepper(
-          value: $targetMacros.lowerBound.carbs.toDouble,
+          value: $targetMacros.lowerBound.carbs.gram,
           kind: .carbs(.lower)
         )
         NumericStepper(
-          value: $targetMacros.upperBound.carbs.toDouble,
+          value: $targetMacros.upperBound.carbs.gram,
           kind: .carbs(.upper)
         )
       }
       
       Section("Fats Daily Target") {
         NumericStepper(
-          value: $targetMacros.lowerBound.fats.toDouble,
+          value: $targetMacros.lowerBound.fats.gram,
           kind: .fats(.lower)
         )
         NumericStepper(
-          value: $targetMacros.upperBound.fats.toDouble,
+          value: $targetMacros.upperBound.fats.gram,
           kind: .fats(.upper)
         )
       }
@@ -106,13 +107,15 @@ struct ProfileView: View {
   }
   
   private func onSetTargetsToSuggestedValues() {
-    targetMacros = bodyMeasurements.suggestedTargetMacros
+    // TODO: Toggleable goal
+    targetMacros = suggestedTargets(for: bodyMeasurements, goal: .maintenance)
+    //bodyMeasurements.suggestedTargetMacros
   }
   
   private func onRequestHealthKitAuthorization() {
     Task {
       do {
-        try await healthKitmanager.requestAuthorization()
+        try await Health.live.authorization.request()
       } catch {
         healthKitError = error
       }
@@ -122,7 +125,7 @@ struct ProfileView: View {
   private func onSave() {
     store.save(targetMacros)
     Task {
-      try? await store.save(bodyMeasurements, manager: HealthKitManager())
+      await store.save(bodyMeasurements)
     }
     dismiss()
   }
@@ -198,16 +201,6 @@ private extension NumericStepper.Kind {
     case .weight: 0.1
     case .kcal: 10
     default: 1
-    }
-  }
-}
-
-private extension Binding<Int> {
-  var toDouble: Binding<Double> {
-    .init {
-      Double(self.wrappedValue)
-    } set: {
-      self.wrappedValue = Int($0)
     }
   }
 }

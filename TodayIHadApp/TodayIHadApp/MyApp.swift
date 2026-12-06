@@ -1,9 +1,10 @@
 import SwiftUI
+import struct Health.Health
 
 @main struct MyApp: App {
-  @State private var store = dummyStore
+  @State private var store = Store()
   @State private var healthKitError: Error?
-  private let healthKitManager = HealthKitManager()
+//  private let healthKitManager = HealthKitManager()
   private let userDefaultsManager = UserDefaultsManager()
   
   var body: some Scene {
@@ -24,12 +25,12 @@ import SwiftUI
     Task {
       do {
         store.loadTargetMacros()
-        if !userDefaultsManager.get(.didRequestHealthKitAuthorization_v1) {
-          try await healthKitManager.requestAuthorization()
-          userDefaultsManager.set(.didRequestHealthKitAuthorization_v1, value: true)
+        if !userDefaultsManager.didRequestHealthKitAuthorization {
+          try await Health.live.authorization.request()
+          userDefaultsManager.didRequestHealthKitAuthorization = true
         }
-        try await store.loadBodyMeasurements(healthKitManager)
-        try await store.loadMeals(manager: healthKitManager)
+        try await store.loadBodyMeasurements()
+        try await store.loadMeals()
       } catch {
         healthKitError = error
       }

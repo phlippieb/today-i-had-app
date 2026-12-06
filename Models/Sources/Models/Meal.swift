@@ -18,3 +18,15 @@ public struct Meal: Identifiable {
     self.mealItems = mealItems
   }
 }
+
+public extension Meal {
+    var macrosTotal: Macros {
+      mealItems.map(\.macros).reduce(.zero, +)
+    }
+}
+
+public extension Array where Element == Meal {
+  func indexOf(_ other: Meal) -> Int? {
+    firstIndex(where: { $0.id == other.id })
+  }
+}

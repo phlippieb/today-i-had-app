@@ -1,23 +1,81 @@
 import Models
 
-func suggestedTargets(
+public func suggestedTargets(
   for measurements: BodyMeasurements,
   goal: DietGoal,
 ) -> TargetMacros {
-  let kcals = totalDailyEnergyExpenditure(for: measurements) + goal.caloriesAdjustmentAmount
-  let proteins = measurements.weight.rawValue * goal.proteinGramsPerKilogramBodyweight
-  let fats = measurements.weight.rawValue * goal.fatGramsPerKilogramBodyweight
-  let remainingKcalsForCarbs = kcals - (proteins*Kcals.perGramProtein) - (fats*Kcals.perGramFats)
-  let carbs = remainingKcalsForCarbs/Kcals.perGramCarbs
-  return .init(kcals: kcals, proteins: proteins, carbs: carbs, fats: fats)
+  let calories = suggestedCalories(for: measurements, goal: goal)
+  let proteins = suggestedProteinsGram(for: measurements.weight, goal: goal)
+  let fats = suggestedFatsGram(for: measurements.weight, goal: goal)
+  let carbs = remainingCarbs(from: calories, proteins: proteins, fats: fats)
+  return .init(calories: calories, proteins: proteins, carbs: carbs, fats: fats)
+}
+
+private func suggestedCalories(for measurements: BodyMeasurements, goal: DietGoal) -> Calorie {
+  totalDailyEnergyExpenditure(for: measurements) + goal.caloriesAdjustmentAmount
+}
+
+private func suggestedProteinsGram(
+  for weight: Weight,
+  goal: DietGoal
+) -> ClosedRange<Double> {
+  weight.kilogram * goal.proteinGramsPerKilogramBodyweight
+}
+
+private func suggestedFatsGram(
+  for weight: Weight,
+  goal: DietGoal
+) -> ClosedRange<Double> {
+  weight.kilogram * goal.fatGramsPerKilogramBodyweight
+}
+
+private func remainingCarbs(
+  from calories: Calorie,
+  proteins: ClosedRange<Double>,
+  fats: ClosedRange<Double>
+) -> (Weight, Weight) {
+  let lowerBound = remainingCarbsWeight(
+    from: calories,
+    proteins: .gram(proteins.lowerBound),
+    fats: .gram(fats.lowerBound)
+  )
+  let upperBound = remainingCarbsWeight(
+    from: calories,
+    proteins: .gram(proteins.upperBound),
+    fats: .gram(fats.upperBound)
+  )
+  return (lowerBound, upperBound)
+}
+
+private func remainingCarbsWeight(
+  from calories: Calorie,
+  proteins: Weight,
+  fats: Weight
+) -> Weight {
+  .gram(
+    remainingCarbsCalories(
+      from: calories,
+      proteins: proteins,
+      fats: fats
+    ).kcal / Calorie.perGramCarbs.kcal
+  )
+}
+private func remainingCarbsCalories(
+  from calories: Calorie,
+  proteins: Weight,
+  fats: Weight
+) -> Calorie {
+  calories
+  - .kcal(proteins.gram * Calorie.perGramProtein.kcal)
+  - .kcal(fats.gram * Calorie.perGramFats.kcal)
 }
 
 private extension DietGoal {
-  var caloriesAdjustmentAmount: Double {
+  var caloriesAdjustmentAmount: Calorie {
     switch self {
-    case .weightLoss: -300
-    case .maintenance: 0
-    case .muscleGain: +300
+    case .weightLoss: .kcal(-300)
+    case .maintenance: .kcal(0)
+    case .muscleGain: .kcal(+300)
     }
   }
   
@@ -38,10 +96,10 @@ private extension DietGoal {
   }
 }
 
-private extension Kcals {
-  static let perGramProtein: Double = 4
-  static let perGramFats: Double = 9
-  static let perGramCarbs: Double = 4
+private extension Calorie {
+  static let perGramProtein: Self = .kcal(4)
+  static let perGramFats: Self = .kcal(9)
+  static let perGramCarbs: Self = .kcal(4)
 }
 
 private extension ClosedRange where Bound: Numeric {
@@ -74,22 +132,22 @@ private extension ClosedRange where Bound: FloatingPoint {
 
 private extension TargetMacros {
   init(
-    kcals: Double,
+    calories: Calorie,
     proteins: ClosedRange<Double>,
-    carbs: ClosedRange<Double>,
+    carbs: (Weight, Weight),
     fats: ClosedRange<Double>
   ) {
     self.init(
       lowerBound: .init(
-        kcals: kcals,
+        calories: calories,
         proteins: proteins.lowerBound,
-        carbs: carbs.lowerBound,
+        carbs: carbs.0,
         fats: fats.lowerBound
       ),
       upperBound: .init(
-        kcals: kcals,
+        calories: calories,
         proteins: proteins.upperBound,
-        carbs: carbs.upperBound,
+        carbs: carbs.1,
         fats: fats.upperBound
       )
     )
@@ -98,16 +156,16 @@ private extension TargetMacros {
 
 private extension Macros {
   init(
-    kcals: Double,
+    calories: Calorie,
     proteins: Double,
-    carbs: Double,
+    carbs: Weight,
     fats: Double
   ) {
     self.init(
-      kcals: Kcals(Int(kcals)),
-      protein: Grams(Int(proteins)),
-      carbs: Grams(Int(carbs)),
-      fats: Grams(Int(fats))
+      calories: calories,
+      proteins: .gram(proteins),
+      carbs: carbs,
+      fats: .gram(fats)
     )
   }
 }

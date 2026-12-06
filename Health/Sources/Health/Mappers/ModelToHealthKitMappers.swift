@@ -24,12 +24,12 @@ extension HKCorrelation {
 }
 
 private extension Macros {
-  var sampleValues: [HKQuantityTypeIdentifier: Int] {
+  var sampleValues: [HKQuantityTypeIdentifier: Double] {
     [
-      .dietaryEnergyConsumed: kcals.rawValue,
-      .dietaryProtein: protein.rawValue,
-      .dietaryCarbohydrates: carbs.rawValue,
-      .dietaryFatTotal: fats.rawValue
+      .dietaryEnergyConsumed: calories.kcal,
+      .dietaryProtein: proteins.gram,
+      .dietaryCarbohydrates: carbs.gram,
+      .dietaryFatTotal: fats.gram
     ]
   }
 }

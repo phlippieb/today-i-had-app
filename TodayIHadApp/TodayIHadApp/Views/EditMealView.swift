@@ -1,4 +1,5 @@
 import SwiftUI
+import Models
 
 struct EditMealView: View {
   fileprivate enum Mode {
@@ -18,7 +19,7 @@ struct EditMealView: View {
   
   /// - Parameter existingMeal: Pass nil to create a new meal, or an existing meal to edit it.
   init(editing existingMeal: Meal? = nil) {
-    _meal = State(initialValue: existingMeal ?? .newMeal())
+    _meal = State(initialValue: existingMeal ?? .init())
     mode = (existingMeal == nil) ? .add : .edit
   }
   
@@ -33,7 +34,7 @@ struct EditMealView: View {
       }
       
       Section("Totals") {
-        MacrosSummaryView(macros: meal.totalMacros)
+        MacrosSummaryView(macros: meal.macrosTotal)
       }
       
       Section {
@@ -86,12 +87,12 @@ struct EditMealView: View {
   }
   
   private func onSave() {
-    store.save(meal, manager: HealthKitManager())
+    store.save(meal)
     dismiss()
   }
   
   private func onDelete() {
-    store.delete(meal, manager: HealthKitManager())
+    store.delete(meal)
     dismiss()
   }
   

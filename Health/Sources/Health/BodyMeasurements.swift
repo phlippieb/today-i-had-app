@@ -9,27 +9,27 @@ protocol BodyMeasurementStore: Sendable {
 public struct BodyMeasurements: Sendable {
   let store: BodyMeasurementStore
   
-  public func getHeight() async throws(Error) -> Meters {
+  public func getHeight() async throws(Error) -> Height {
     try await mapError(to: Error.operationFailed) {
-      .init(try await store.get(.height))
+      .meter(try await store.get(.height))
     }
   }
   
-  public func setHeight(_ value: Meters) async throws(Error) {
+  public func setHeight(_ value: Height) async throws(Error) {
     try await mapError(to: Error.operationFailed) {
-      try await store.set(.height, to: value.rawValue)
+      try await store.set(.height, to: value.meter)
     }
   }
   
-  public func getBodyMass() async throws(Error) -> Kilograms {
+  public func getBodyMass() async throws(Error) -> Weight {
     try await mapError(to: Error.operationFailed) {
-      .init(try await store.get(.bodyMass))
+      .kilogram(try await store.get(.bodyMass))
     }
   }
   
-  public func setBodyMass(_ value: Kilograms) async throws(Error) {
+  public func setBodyMass(_ value: Weight) async throws(Error) {
     try await mapError(to: Error.operationFailed) {
-      try await store.set(.bodyMass, to: value.rawValue)
+      try await store.set(.bodyMass, to: value.kilogram)
     }
   }
 }

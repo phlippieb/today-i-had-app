@@ -1,4 +1,5 @@
 import SwiftUI
+import Models
 
 struct HomeView: View {
   @Environment(Store.self) private var store
@@ -46,7 +47,7 @@ private extension Store {
   var todaysMacros: Macros {
     meals
       .filter { Calendar.current.isDateInToday($0.date) }
-      .map { $0.totalMacros }
-      .reduce(.unit) { $0.adding($1) }
+      .map { $0.macrosTotal }
+      .reduce(.zero) { $0 + $1 }
   }
 }

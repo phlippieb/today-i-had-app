@@ -1,11 +1,10 @@
 import SwiftUI
+import Models
 
 struct MealsLogView: View {
   @Environment(Store.self) private var store
   
-  var body: some View {
-    // TODO: Sorted by date
-    
+  var body: some View {    
     if store.meals.isEmpty {
       NavigationLink {
         EditMealView()
@@ -28,7 +27,7 @@ struct MealsLogView: View {
             .onDelete { offsets in
               offsets
                 .map { group.meals[$0] }
-                .forEach { store.delete($0, manager: HealthKitManager()) }
+                .forEach { store.delete($0) }
             }
           } header: {
             Text(group.day.groupHeader)
@@ -48,7 +47,7 @@ private struct MealView: View {
       Text(meal.name)
         .font(.headline)
       Spacer()
-      MacrosSummaryView(macros: meal.totalMacros)
+      MacrosSummaryView(macros: meal.macrosTotal)
     }
   }
 }

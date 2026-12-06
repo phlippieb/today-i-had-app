@@ -1,52 +1,53 @@
 import Observation
 import SwiftUI
+import Models
+import Health
+import Domain
 
 @Observable class Store {
   var bodyMeasurements = BodyMeasurements(
-    height: 1.7,
-    weight: 70,
+    height: .meter(1.7),
+    weight: .kilogram(70),
+    age: 30, // TODO: Obtain
+    sex: .male, // TODO: Obtain
     activityLevel: .light
   )
   
   var targetMacros: TargetMacros = .init(
-    lowerBound: .unit,
-    upperBound: .unit
+    lowerBound: .zero,
+    upperBound: .zero
   )
   
-  var meals: [Meal]
-  
-  init(meals: [Meal] = []) {
-    self.meals = meals
-  }
+  var meals: [Meal] = []
 }
 
 // MARK: - Manage body measurements
 
 extension Store {
-  func loadBodyMeasurements(_ manager: HealthKitManager) async throws {
-    if let activityLevel = UserDefaultsManager().get(.activityLevel) {
+  func loadBodyMeasurements(health: Health = .live) async throws {
+    if let activityLevel = UserDefaultsManager().activityLevel {
       bodyMeasurements.activityLevel = activityLevel
     }
-    if let height = try await manager.getLatestHeight() {
+    if let height = try? await health.bodyMeasurements.getHeight() {
       bodyMeasurements.height = height
     }
-    if let weight = try await manager.getLatestWeight() {
+    if let weight = try? await health.bodyMeasurements.getBodyMass() {
       bodyMeasurements.weight = weight
     }
   }
   
   func save(
-    _ bodyMeasurements: BodyMeasurements,
-    manager: HealthKitManager
-  ) async throws {
+    _ bodyMeasurements: Models.BodyMeasurements,
+    health: Health = .live
+  ) async {
     // Update local values
     self.bodyMeasurements = bodyMeasurements
     
-    UserDefaultsManager().set(.activityLevel, value: bodyMeasurements.activityLevel)
+    UserDefaultsManager().activityLevel = bodyMeasurements.activityLevel
     
     // Manager only writes if the value is different from the latest stored.
-    try await manager.setHeight(bodyMeasurements.height)
-    try await manager.setWeight(bodyMeasurements.weight)
+    try? await health.bodyMeasurements.setHeight(bodyMeasurements.height)
+    try? await health.bodyMeasurements.setBodyMass(bodyMeasurements.weight)
   }
 }
 
@@ -58,28 +59,16 @@ extension Store {
     self.targetMacros = targetMacros
     
     // Save to UserDefaults
-    let defaults = UserDefaultsManager()
-    defaults.set(.caloriesTargetMin, value: targetMacros.lowerBound.kcals)
-    defaults.set(.caloriesTargetMax, value: targetMacros.upperBound.kcals)
-    defaults.set(.proteinsTargetMin, value: targetMacros.lowerBound.protein)
-    defaults.set(.proteinsTargetMax, value: targetMacros.upperBound.protein)
-    defaults.set(.carbsTargetMin, value: targetMacros.lowerBound.carbs)
-    defaults.set(.carbsTargetMax, value: targetMacros.upperBound.carbs)
-    defaults.set(.fatsTargetMin, value: targetMacros.lowerBound.fats)
-    defaults.set(.fatsTargetMax, value: targetMacros.upperBound.fats)
+    // TODO: Make UserDefaults API simple, manage keys privately
+    UserDefaultsManager().targetMacros = targetMacros
   }
   
   func loadTargetMacros() {
-    let defaults = UserDefaultsManager()
-    let suggested = bodyMeasurements.suggestedTargetMacros
-    self.targetMacros.lowerBound.kcals = defaults.get(.caloriesTargetMin).nonZero ?? suggested.lowerBound.kcals
-    self.targetMacros.upperBound.kcals = defaults.get(.caloriesTargetMax).nonZero ?? suggested.upperBound.kcals
-    self.targetMacros.lowerBound.protein = defaults.get(.proteinsTargetMin).nonZero ?? suggested.lowerBound.protein
-    self.targetMacros.upperBound.protein = defaults.get(.proteinsTargetMax).nonZero ?? suggested.upperBound.protein
-    self.targetMacros.lowerBound.carbs = defaults.get(.carbsTargetMin).nonZero ?? suggested.lowerBound.carbs
-    self.targetMacros.upperBound.carbs = defaults.get(.carbsTargetMax).nonZero ?? suggested.upperBound.carbs
-    self.targetMacros.lowerBound.fats = defaults.get(.fatsTargetMin).nonZero ?? suggested.lowerBound.fats
-    self.targetMacros.upperBound.fats = defaults.get(.fatsTargetMax).nonZero ?? suggested.upperBound.fats
+    let suggested = Domain.suggestedTargets(
+      for: bodyMeasurements,
+      goal: .maintenance // TODO: Togglable
+    )
+    self.targetMacros = UserDefaultsManager().targetMacros ?? suggested
   }
 }
 
@@ -92,12 +81,11 @@ private extension Int {
 // MARK: - Manage Meals state
 
 extension Store {
-  func loadMeals(manager: HealthKitManager) async throws {
-    let meals = try await manager.getMeals()
-    self.meals = meals
+  func loadMeals(health: Health = .live) async throws {
+    self.meals = try await health.meals.getAll()
   }
   
-  func save(_ meal: Meal, manager: HealthKitManager) {
+  func save(_ meal: Meal, health: Health = .live) {
     if let index = meals.indexOf(meal) {
       meals[index].name = meal.name
       meals[index].date = meal.date
@@ -108,34 +96,34 @@ extension Store {
     
     Task {
       do {
-        let existingMeals = try await manager.getMeals()
+        let existingMeals = try await health.meals.getAll()
         if existingMeals.contains(where: { $0.id == meal.id }) {
-          try await manager.deleteMeal(meal)
+          try await health.meals.remove(meal)
         }
-        try await manager.saveMeal(meal)
+        try await health.meals.put(meal)
       } catch {
         print(error)
       }
     }
   }
   
-  func delete(_ meal: Meal, manager: HealthKitManager) {
+  func delete(_ meal: Meal, health: Health = .live) {
     guard let index = meals.indexOf(meal) else { return }
     meals.remove(at: index)
     
     Task {
       do {
-        try await manager.deleteMeal(meal)
+        try await health.meals.remove(meal)
       } catch {
         print(error)
       }
     }
   }
   
-  func delete(_ offsets: IndexSet, manager: HealthKitManager) {
+  func delete(_ offsets: IndexSet, health: Health = .live) {
     offsets
       .map { self.meals[$0] }
-      .forEach { delete($0, manager: manager) }
+      .forEach { delete($0, health: health) }
   }
 }
 
@@ -143,6 +131,6 @@ extension Store {
 
 extension Store {
   func setTargetMacrosToSuggested() {
-    targetMacros = bodyMeasurements.suggestedTargetMacros
+    targetMacros = suggestedTargets(for: bodyMeasurements, goal: .maintenance)
   }
 }

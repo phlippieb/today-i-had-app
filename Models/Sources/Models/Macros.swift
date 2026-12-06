@@ -1,31 +1,33 @@
 import Tagged
 
-public typealias Kcals = Tagged<Macros, Int>
-public typealias Grams = Tagged<Macros, Int>
-
 public struct Macros : Sendable{
-  public var kcals: Kcals
-  public var protein: Grams
-  public var carbs: Grams
-  public var fats: Grams
+  public var calories: Calorie
+  public var proteins: Weight
+  public var carbs: Weight
+  public var fats: Weight
   
-  public init(kcals: Kcals, protein: Grams, carbs: Grams, fats: Grams) {
-    self.kcals = kcals
-    self.protein = protein
+  public init(calories: Calorie, proteins: Weight, carbs: Weight, fats: Weight) {
+    self.calories = calories
+    self.proteins = proteins
     self.carbs = carbs
     self.fats = fats
   }
 }
 
 public extension Macros {
- static let zero = Macros(kcals: 0, protein: 0, carbs: 0, fats: 0)
- 
- func adding(_ other: Macros) -> Macros {
-   .init(
-     kcals: self.kcals + other.kcals,
-     protein: self.protein + other.protein,
-     carbs: self.carbs + other.carbs,
-     fats: self.fats + other.fats
-   )
- }
+  static let zero = Macros(
+    calories: .kcal(0),
+    proteins: .gram(0),
+    carbs: .gram(0),
+    fats: .gram(0)
+  )
+  
+  static func + (lhs: Macros, rhs: Macros) -> Macros {
+    .init(
+      calories: lhs.calories+rhs.calories,
+      proteins: lhs.proteins+rhs.proteins,
+      carbs: lhs.carbs+rhs.carbs,
+      fats: lhs.fats+rhs.fats
+    )
+  }
 }

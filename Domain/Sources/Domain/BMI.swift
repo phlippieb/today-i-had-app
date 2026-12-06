@@ -1,10 +1,10 @@
 import Models
 
 extension BodyMeasurements {
-  public var bmi: KilogramsPerSquareMeter {
+  public var bmi: Double {
     .init(
-      (height > 0)
-      ? (weight.rawValue / height.rawValue * height.rawValue)
+      (height.meter > 0)
+      ? (weight.kilogram / height.meter * height.meter)
       : 0
     )
   }

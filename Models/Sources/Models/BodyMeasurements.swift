@@ -1,15 +1,19 @@
 import Tagged
 
-public typealias Meters = Tagged<BodyMeasurements, Double>
-public typealias Kilograms = Tagged<BodyMeasurements, Double>
-public typealias KilogramsPerSquareMeter = Tagged<BodyMeasurements, Double>
-
 public struct BodyMeasurements {
-  public var height: Meters
-  public var weight: Kilograms
+  public var height: Height
+  public var weight: Weight
   public var age: Int
   public var sex: Sex
   public var activityLevel: ActivityLevel
+  
+  public init(height: Height, weight: Weight, age: Int, sex: Sex, activityLevel: ActivityLevel) {
+    self.height = height
+    self.weight = weight
+    self.age = age
+    self.sex = sex
+    self.activityLevel = activityLevel
+  }
 }
 
 public enum Sex {

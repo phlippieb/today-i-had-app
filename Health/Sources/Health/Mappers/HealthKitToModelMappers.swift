@@ -46,21 +46,21 @@ private extension MealItem {
 private extension Macros {
   init(_ correlation: HKCorrelation) {
     self.init(
-      kcals: .init(correlation.get(.dietaryEnergyConsumed)),
-      protein: .init(correlation.get(.dietaryProtein)),
-      carbs: .init(correlation.get(.dietaryCarbohydrates)),
-      fats: .init(correlation.get(.dietaryFatTotal))
+      calories: .kcal(correlation.get(.dietaryEnergyConsumed)),
+      proteins: .gram(correlation.get(.dietaryProtein)),
+      carbs: .gram(correlation.get(.dietaryCarbohydrates)),
+      fats: .gram(correlation.get(.dietaryFatTotal))
     )
   }
 }
 
 private extension HKCorrelation {
-  func get(_ id: HKQuantityTypeIdentifier) -> Int {
+  func get(_ id: HKQuantityTypeIdentifier) -> Double {
     objects
       .compactMap { $0 as? HKQuantitySample }
       .first {
         HKQuantityTypeIdentifier(rawValue: $0.quantityType.identifier) == id
-      }?.quantity.doubleValue(for: id.unit) as? Int ?? 0
+      }?.quantity.doubleValue(for: id.unit) ?? 0
   }
 }
 

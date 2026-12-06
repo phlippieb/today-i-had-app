@@ -1,11 +1,13 @@
 import Models
 
 /// Mifflin-St Jeor equation
-func basalMetabolicRate(for measurements: BodyMeasurements) -> Double {
-  (measurements.weight.rawValue * 10)
-  + (measurements.height.rawValue * 62.5)
+func basalMetabolicRate(for measurements: BodyMeasurements) -> Calorie {
+  .kcal(
+    (measurements.weight.kilogram * 10)
+  + (measurements.height.meter * 62.5)
   - Double(measurements.age * 5)
   + measurements.sex.bmrAdjustment
+  )
 }
 
 private extension Sex {

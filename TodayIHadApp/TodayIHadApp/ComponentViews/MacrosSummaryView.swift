@@ -1,26 +1,27 @@
 import SwiftUI
+import Models
 
 struct MacrosSummaryView: View {
   let macros: Macros
   
   var body: some View {
     LabeledContent("Calories") {
-      Text("\(macros.kcals) kcal")
+      Text("\(macros.calories.kcal) kcal")
         .foregroundStyle(.secondary)
     }
     
     LabeledContent("Protein") {
-      Text("\(macros.protein) g")
+      Text("\(macros.proteins.gram) g")
         .foregroundStyle(.secondary)
     }
     
     LabeledContent("Carbs") {
-      Text("\(macros.carbs) g")
+      Text("\(macros.carbs.gram) g")
         .foregroundStyle(.secondary)
     }
     
     LabeledContent("Fats") {
-      Text("\(macros.fats) g")
+      Text("\(macros.fats.gram) g")
         .foregroundStyle(.secondary)
     }
   }

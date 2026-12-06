@@ -1,4 +1,5 @@
 import SwiftUI
+import Models
 
 struct EditMealItemView: View {
   typealias OnSave = (MealItem) -> Void
@@ -24,7 +25,7 @@ struct EditMealItemView: View {
     onSave: @escaping OnSave,
     onDelete: @escaping OnDelete
   ) {
-    _mealItem = State(initialValue: existingMealItem ?? .newMealItem())
+    _mealItem = State(initialValue: existingMealItem ?? .init())
     mode = (existingMealItem == nil) ? .add : .edit
     onSaveAction = onSave
     onDeleteAction = onDelete
@@ -39,10 +40,10 @@ struct EditMealItemView: View {
       }
       
       Section {
-        LabeledNumberField(title: "Calories (kcal)", value: $mealItem.macros.kcals, format: .number)
-        LabeledNumberField(title: "Protein (g)", value: $mealItem.macros.protein, format: .number)
-        LabeledNumberField(title: "Carbs (g)", value: $mealItem.macros.carbs, format: .number)
-        LabeledNumberField(title: "Fats (g)", value: $mealItem.macros.fats, format: .number)
+        LabeledNumberField(title: "Calories (kcal)", value: $mealItem.macros.calories.kcal, format: .number)
+        LabeledNumberField(title: "Protein (g)", value: $mealItem.macros.proteins.gram, format: .number)
+        LabeledNumberField(title: "Carbs (g)", value: $mealItem.macros.carbs.gram, format: .number)
+        LabeledNumberField(title: "Fats (g)", value: $mealItem.macros.fats.gram, format: .number)
       }
       
       if mode == .edit {

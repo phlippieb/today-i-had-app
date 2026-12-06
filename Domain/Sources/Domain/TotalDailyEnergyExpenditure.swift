@@ -1,7 +1,9 @@
 import Models
 
-func totalDailyEnergyExpenditure(for measurements: BodyMeasurements) -> Double {
-  basalMetabolicRate(for: measurements) * measurements.activityLevel.tdeeFactor
+func totalDailyEnergyExpenditure(for measurements: BodyMeasurements) -> Calorie {
+  .kcal(
+    basalMetabolicRate(for: measurements).kcal * measurements.activityLevel.tdeeFactor
+  )
 }
 
 extension ActivityLevel {
