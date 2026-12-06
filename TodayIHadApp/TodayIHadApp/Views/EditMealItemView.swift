@@ -77,7 +77,6 @@ struct EditMealItemView: View {
   }
   
   private func onDelete() {
-    // TODO: Confirm
     onDeleteAction()
     dismiss()
   }

@@ -1,4 +1,6 @@
 internal import HealthKit
+import Foundation
+import Models
 
 extension HKHealthStore: BodyMeasurementStore {
   func get(_ identifier: HKQuantityTypeIdentifier) async throws -> Double {
@@ -13,6 +15,69 @@ extension HKHealthStore: BodyMeasurementStore {
   
   func set(_ identifier: HKQuantityTypeIdentifier, to value: Double) async throws {
     try await HKHealthStore().save(HKQuantitySample(identifier: identifier, value: value))
+  }
+
+  func getAge() throws -> Double {
+    if let components = try? dateOfBirthComponents(),
+       let dob = Calendar.current.date(from: components) {
+      let age = Calendar.current.dateComponents([.year], from: dob, to: Date()).year
+      if let age { return Double(age) }
+    }
+    if let stored = UserDefaults.standard.object(forKey: "bodyMeasurements.age") as? Double {
+      return stored
+    }
+    if let stored = UserDefaults.standard.object(forKey: "bodyMeasurements.age") as? Int {
+      return Double(stored)
+    }
+    throw Error.operationFailed
+  }
+
+  func setAge(_ value: Double) throws {
+    UserDefaults.standard.set(value, forKey: "bodyMeasurements.age")
+  }
+
+  func getSex() throws -> Sex {
+    if let biologicalSex = try? biologicalSex().biologicalSex,
+       let mapped = Sex(biologicalSex) {
+      return mapped
+    }
+    if let raw = UserDefaults.standard.string(forKey: "bodyMeasurements.sex"),
+       let stored = Sex(rawValue: raw) {
+      return stored
+    }
+    throw Error.operationFailed
+  }
+
+  func setSex(_ value: Sex) throws {
+    UserDefaults.standard.set(value.rawValue, forKey: "bodyMeasurements.sex")
+  }
+}
+
+private extension Sex {
+  init?(_ biologicalSex: HKBiologicalSex) {
+    switch biologicalSex {
+    case .male: self = .male
+    case .female: self = .female
+    case .other: self = .other
+    default: return nil
+    }
+  }
+
+  var rawValue: String {
+    switch self {
+    case .male: return "male"
+    case .female: return "female"
+    case .other: return "other"
+    }
+  }
+
+  init?(rawValue: String) {
+    switch rawValue {
+    case "male": self = .male
+    case "female": self = .female
+    case "other": self = .other
+    default: return nil
+    }
   }
 }
 

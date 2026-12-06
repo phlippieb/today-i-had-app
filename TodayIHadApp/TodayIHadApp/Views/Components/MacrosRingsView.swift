@@ -136,8 +136,8 @@ struct MacrosRingsView: View {
     
     return ""
     + "\((percent * 100).formatted(precision: 0))% "
-    + "(\(info.amount.formatted(precision: 0)) / "
-    + "\(displayedTarget) \(info.unit))"
+    + "(\(info.amount.formatted(precision: 1)) / "
+    + "\(displayedTarget.formatted(precision: 1)) \(info.unit))"
   }
   
   private func progress(_ info: MacroInfo) -> Double {

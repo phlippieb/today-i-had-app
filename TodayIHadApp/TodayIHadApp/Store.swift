@@ -42,6 +42,12 @@ extension Store {
     if let weight = try? await health.bodyMeasurements.getBodyMass() {
       bodyMeasurements.weight = weight
     }
+    if let age = try? await health.bodyMeasurements.getAge() {
+      bodyMeasurements.age = age
+    }
+    if let sex = try? await health.bodyMeasurements.getSex() {
+      bodyMeasurements.sex = sex
+    }
   }
   
   func save(
@@ -56,6 +62,8 @@ extension Store {
     // Manager only writes if the value is different from the latest stored.
     try? await health.bodyMeasurements.setHeight(bodyMeasurements.height)
     try? await health.bodyMeasurements.setBodyMass(bodyMeasurements.weight)
+    try? await health.bodyMeasurements.setAge(bodyMeasurements.age)
+    try? await health.bodyMeasurements.setSex(bodyMeasurements.sex)
   }
 }
 

@@ -7,8 +7,8 @@ extension HKHealthStore: AuthorizationStore {
     }
   }
   
-  func request(for sampleTypes: [HKSampleType]) async throws {
-    try await requestAuthorization(toShare: Set(sampleTypes), read: Set(sampleTypes))
+  func request(toShare shareTypes: [HKSampleType], read readTypes: [HKObjectType]) async throws {
+    try await requestAuthorization(toShare: Set(shareTypes), read: Set(readTypes))
   }
 }
 
