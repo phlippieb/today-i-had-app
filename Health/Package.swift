@@ -15,13 +15,15 @@ let package = Package(
         ),
     ],
     dependencies: [
-      .package(url: "https://github.com/pointfreeco/swift-overture", from: "0.5.0")
+      .package(url: "https://github.com/pointfreeco/swift-overture", from: "0.5.0"),
+      .package(path: "../Models"),
     ],
     targets: [
         .target(
           name: "Health",
           dependencies: [
             .product(name: "Overture", package: "swift-overture"),
+            .product(name: "Models", package: "Models"),
           ],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),

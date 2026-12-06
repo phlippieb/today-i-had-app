@@ -1,34 +1,61 @@
 internal import HealthKit
+import Models
 
-enum BodyMeasurements {
-  static func getHeightM() async throws(Health.Error) -> Double {
-    try await get(.height, .meter())
+struct BodyMeasurements {
+  var store: BodyMeasurementStore = HKHealthStore()
+  
+  func getHeight() async throws(Health.Error) -> Meters {
+    try await mapError(to: Health.Error.operationFailed) {
+      .init(try await store.get(.height))
+    }
   }
   
-  static func setHeight(m: Double) async throws(Health.Error) {
-    try await set(m, .height, .meter())
+  func setHeight(_ value: Meters) async throws(Health.Error) {
+    try await mapError(to: Health.Error.operationFailed) {
+      try await store.set(.height, to: value.rawValue)
+    }
   }
   
-  static func getBodyMassKg() async throws(Health.Error) -> Double {
-    try await get(.bodyMass, .gramUnit(with: .kilo))
+  func getBodyMass() async throws(Health.Error) -> Kilograms {
+    try await mapError(to: Health.Error.operationFailed) {
+      .init(try await store.get(.bodyMass))
+    }
   }
   
-  static func setBodyMass(kg: Double) async throws(Health.Error) {
-    try await set(kg, .bodyMass, .gramUnit(with: .kilo))
+  func setBodyMass(_ value: Kilograms) async throws(Health.Error) {
+    try await mapError(to: Health.Error.operationFailed) {
+      try await store.set(.bodyMass, to: value.rawValue)
+    }
   }
 }
 
-// MARK: - Get/Set
+protocol BodyMeasurementStore {
+  func get(_ identifier: HKQuantityTypeIdentifier) async throws -> Double
+  func set(_ identifier: HKQuantityTypeIdentifier, to value: Double) async throws
+}
 
-extension BodyMeasurements {
-  static func get(
-    _ identifier: HKQuantityTypeIdentifier,
-    _ unit: HKUnit
-  ) async throws(Health.Error) -> Double {
-    let descriptor = HKSampleQueryDescriptor<HKQuantitySample>(
+extension HKHealthStore: BodyMeasurementStore {
+  func get(_ identifier: HKQuantityTypeIdentifier) async throws -> Double {
+    let descriptor = HKSampleQueryDescriptor<HKQuantitySample>.type(identifier)
+    guard let result = try await mapError(to: Health.Error.operationFailed, {
+      try await descriptor.result(for: self)
+    }).first else {
+      throw Health.Error.operationFailed
+    }
+    return result.quantity.doubleValue(for: identifier.unit)
+  }
+  
+  func set(_ identifier: HKQuantityTypeIdentifier, to value: Double) async throws {
+    try await HKHealthStore().save(HKQuantitySample(identifier: identifier, value: value))
+  }
+}
+
+private extension HKSampleQueryDescriptor<HKQuantitySample> {
+  static func type(_ id: HKQuantityTypeIdentifier) -> Self {
+    .init(
       predicates: [
         .quantitySample(
-          type: HKObjectType.quantityType(forIdentifier: identifier)!
+          type: HKObjectType.quantityType(forIdentifier: id)!
         )
       ],
       sortDescriptors: [
@@ -36,30 +63,16 @@ extension BodyMeasurements {
       ],
       limit: 1
     )
-    guard let result = try await mapError(to: Health.Error.operationFailed, {
-      try await descriptor.result(for: HKHealthStore())
-    }).first else {
-      throw .operationFailed
-    }
-    return result.quantity.doubleValue(for: unit)
   }
-  
-  static func set(
-    _ value: Double,
-    _ identifier: HKQuantityTypeIdentifier,
-    _ unit: HKUnit
-  ) async throws(Health.Error) {
-    guard value != (try await get(identifier, unit)) else { return }
-    
-    try await mapError(to: Health.Error.operationFailed) {
-      try await HKHealthStore().save(
-        HKQuantitySample(
-          type: HKObjectType.quantityType(forIdentifier: identifier)!,
-          quantity: HKQuantity(unit: unit, doubleValue: value),
-          start: Date(),
-          end: Date()
-        )
-      )
-    }
+}
+
+private extension HKQuantitySample {
+  convenience init(identifier: HKQuantityTypeIdentifier, value: Double, date: Date = Date()) {
+    self.init(
+      type: HKObjectType.quantityType(forIdentifier: identifier)!,
+      quantity: HKQuantity(unit: identifier.unit, doubleValue: value),
+      start: date,
+      end: date
+    )
   }
 }

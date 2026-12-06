@@ -1,34 +1,43 @@
 internal import HealthKit
 internal import Overture
 
-enum Authorization {
-  static func request() async throws(Health.Error) {
-    guard HKHealthStore.isHealthDataAvailable() else {
-      throw .unavailable
-    }
+struct Authorization {
+  var provider: AuthorizationProvider = HKHealthStore()
+  
+  func request() async throws(Health.Error) {
+    try provider.verifyHealthDataAvailable()
     try await mapError(to: Health.Error.operationFailed) {
-      try await HKHealthStore().requestAuthorization(
-        toShare: sampleTypes,
-        read: sampleTypes
-      )
+      try await provider.request(for: sampleTypes)
     }
   }
   
-  static let sampleTypes: Set<HKSampleType> = with(
-    // The quantity types to request authorization for:
-    [
-      HKQuantityTypeIdentifier.height,
-      .bodyMass,
-      .dietaryEnergyConsumed,
-      .dietaryProtein,
-      .dietaryCarbohydrates,
-      .dietaryFatTotal
-    ],
-    // Mapped -> [HKQuantityType] -> [HKSampleType] -> Set:
-    pipe(
-      { $0.compactMap(HKObjectType.quantityType(forIdentifier:)) },
-      { $0.map { $0 as HKSampleType } },
-      Set.init
-    )
-  )
+  /// The quantity types to request authorization for,
+  /// Mapped -> [HKQuantityType] -> [HKSampleType]
+  let sampleTypes: [HKSampleType] = [
+    HKQuantityTypeIdentifier.height,
+    .bodyMass,
+    .dietaryEnergyConsumed,
+    .dietaryProtein,
+    .dietaryCarbohydrates,
+    .dietaryFatTotal
+  ]
+    .compactMap(HKObjectType.quantityType(forIdentifier:))
+    .map { $0 as HKSampleType }
+}
+
+protocol AuthorizationProvider {
+  func verifyHealthDataAvailable() throws(Health.Error)
+  func request(for sampleTypes: [HKSampleType]) async throws
+}
+
+extension HKHealthStore: AuthorizationProvider {
+  func verifyHealthDataAvailable() throws(Error) {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      throw .unavailable
+    }
+  }
+  
+  func request(for sampleTypes: [HKSampleType]) async throws {
+    try await requestAuthorization(toShare: Set(sampleTypes), read: Set(sampleTypes))
+  }
 }

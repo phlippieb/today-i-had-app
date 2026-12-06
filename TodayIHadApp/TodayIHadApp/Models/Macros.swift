@@ -8,7 +8,7 @@ struct Macros {
   var fats: Grams
 }
 
-extension Macros {
+ extension Macros {
   static let unit = Macros(kcals: 0, protein: 0, carbs: 0, fats: 0)
   
   func adding(_ other: Macros) -> Macros {

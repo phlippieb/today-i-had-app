@@ -10,6 +10,15 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "local",
+      "path": "../Health",
+    }, {
+      "kind": "local",
+      "path": "../Models",
+    },
+  ],
   "files": [
     {
       "kind": "folder",
@@ -43,6 +52,15 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "Health",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "Models",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
