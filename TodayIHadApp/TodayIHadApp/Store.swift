@@ -13,10 +13,10 @@ import Domain
   var bodyMeasurements = BodyMeasurements(
     height: .meter(1.7),
     weight: .kilogram(70),
-    age: 30, // TODO: Obtain
-    sex: .male, // TODO: Obtain
+    age: 30,
+    sex: .male,
     activityLevel: .light,
-    dietGoal: .maintenance // TODO: Persist
+    dietGoal: .maintenance
   )
   var targetMacrosMode: TargetMacrosMode = .suggested
   var meals: [Meal] = []

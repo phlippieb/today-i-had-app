@@ -6,22 +6,22 @@ struct MacrosSummaryView: View {
   
   var body: some View {
     LabeledContent("Calories") {
-      Text("\(macros.calories.kcal) kcal")
+      Text("\(macros.calories.kcal.formatted(precision: 1)) kcal")
         .foregroundStyle(.secondary)
     }
     
     LabeledContent("Protein") {
-      Text("\(macros.proteins.gram) g")
+      Text("\(macros.proteins.gram.formatted(precision: 1)) g")
         .foregroundStyle(.secondary)
     }
     
     LabeledContent("Carbs") {
-      Text("\(macros.carbs.gram) g")
+      Text("\(macros.carbs.gram.formatted(precision: 1)) g")
         .foregroundStyle(.secondary)
     }
     
     LabeledContent("Fats") {
-      Text("\(macros.fats.gram) g")
+      Text("\(macros.fats.gram.formatted(precision: 1)) g")
         .foregroundStyle(.secondary)
     }
   }

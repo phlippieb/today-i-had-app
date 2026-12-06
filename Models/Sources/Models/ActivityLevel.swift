@@ -1,5 +1,5 @@
 public enum ActivityLevel: Int, CaseIterable {
-  case light, moderate, heavy
+  case sedentary, light, moderate, heavy, extreme
 }
 
 extension ActivityLevel: Identifiable {

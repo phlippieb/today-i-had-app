@@ -3,7 +3,7 @@ import Tagged
 public struct BodyMeasurements {
   public var height: Height
   public var weight: Weight
-  public var age: Double // TODO: Convert to Int?
+  public var age: Double
   public var sex: Sex
   public var activityLevel: ActivityLevel
   public var dietGoal: DietGoal = .maintenance

@@ -297,9 +297,11 @@ struct ProfileView: View {
 private extension ActivityLevel {
   var title: String {
     switch self {
+    case .sedentary: "Sedentary"
     case .light: "Light"
     case .moderate: "Moderate"
     case .heavy: "Heavy"
+    case .extreme: "Extreme"
     }
   }
 }

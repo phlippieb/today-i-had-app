@@ -20,6 +20,12 @@ struct EditMealItemView: View {
     mealItem.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
   
+  enum Field: CaseIterable, Hashable {
+    case mealName, calories, proteins, carbs, fats
+  }
+  
+  @FocusState private var focused: Field?
+  
   init(
     editing existingMealItem: MealItem? = nil,
     onSave: @escaping OnSave,
@@ -37,13 +43,43 @@ struct EditMealItemView: View {
         TextField(text: $mealItem.name) {
           Text("Item name")
         }
+        .focused($focused, equals: .mealName)
       }
       
       Section {
-        LabeledNumberField(title: "Calories (kcal)", value: $mealItem.macros.calories.kcal, format: .number)
-        LabeledNumberField(title: "Protein (g)", value: $mealItem.macros.proteins.gram, format: .number)
-        LabeledNumberField(title: "Carbs (g)", value: $mealItem.macros.carbs.gram, format: .number)
-        LabeledNumberField(title: "Fats (g)", value: $mealItem.macros.fats.gram, format: .number)
+        NumberFieldRow(
+          title: "Calories (kcal)",
+          value: $mealItem.macros.calories.kcal,
+          field: Field.calories,
+          focused: $focused,
+          format: .number.precision(.fractionLength(1))
+        )
+        NumberFieldRow(
+          title: "Proteins (g)",
+          value: $mealItem.macros.proteins.gram,
+          field: Field.proteins,
+          focused: $focused,
+          format: .number.precision(.fractionLength(1))
+        )
+        NumberFieldRow(
+          title: "Carbs (g)",
+          value: $mealItem.macros.carbs.gram,
+          field: Field.carbs,
+          focused: $focused,
+          format: .number.precision(.fractionLength(1))
+        )
+        NumberFieldRow(
+          title: "Fats (g)",
+          value: $mealItem.macros.fats.gram,
+          field: Field.fats,
+          focused: $focused,
+          format: .number.precision(.fractionLength(1))
+        )
+      } header: {
+        HStack {
+          Image(systemName: "chart.pie.fill")
+          Text("Macros")
+        }
       }
       
       if mode == .edit {
@@ -69,6 +105,7 @@ struct EditMealItemView: View {
       Button(mode.saveText, action: onSave)
         .disabled(isSaveDisabled)
     }
+    .toolbar { FormKeyboardToolbar(focused: $focused) }
   }
   
   private func onSave() {

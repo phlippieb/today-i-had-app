@@ -17,6 +17,12 @@ struct EditMealView: View {
     meal.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
   
+  private enum Field: CaseIterable {
+    case mealName
+  }
+  
+  @FocusState private var focused: Field?
+  
   /// - Parameter existingMeal: Pass nil to create a new meal, or an existing meal to edit it.
   init(editing existingMeal: Meal? = nil) {
     _meal = State(initialValue: existingMeal ?? .init())
@@ -26,26 +32,53 @@ struct EditMealView: View {
   var body: some View {
     Form {
       Section {
-        TextField(text: $meal.name) {
-          Text("Meal Name")
-        }
+        TextFieldRow(
+          title: "Meal Name",
+          field: Field.mealName,
+          focused: $focused,
+          text: $meal.name
+        )
         DatePicker("Date", selection: $meal.date, displayedComponents: .date)
         DatePicker("Time", selection: $meal.date, displayedComponents: .hourAndMinute)
       }
       
-      Section("Totals") {
-        MacrosSummaryView(macros: meal.macrosTotal)
-      }
-      
       Section {
+        ForEach(meal.mealItems) { mealItem in
+          NavigationLink {
+            EditMealItemView(editing: mealItem, onSave: onSaveMealItem(_:)) {
+              onDeleteMealItem(mealItem)
+            }
+          } label: {
+            MealItemView(mealItem: mealItem)
+          }
+        }
+        .onDelete {
+          meal.mealItems.remove(atOffsets: $0)
+        }
         NavigationLink {
           EditMealItemView(onSave: onSaveMealItem(_:)) {}
         } label: {
           CardLabel(title: "Add Meal Item", systemImage: "plus.circle")
             .foregroundStyle(.tint)
         }
-        
-        if mode == .edit {
+      } header: {
+        HStack {
+          Image(systemName: "list.circle")
+          Text("Items")
+        }
+      }
+      
+      Section {
+        MacrosSummaryView(macros: meal.macrosTotal)
+      } header: {
+        HStack {
+          Image(systemName: "info.circle")
+          Text("Macro Totals")
+        }
+      }
+      
+      if mode == .edit {
+        Section {
           Button(role: .destructive) {
             isDeleteConfirmationShown = true
           } label: {
@@ -61,29 +94,13 @@ struct EditMealView: View {
           }
         }
       }
-      
-      Section("Items") {
-        List {
-          ForEach(meal.mealItems) { mealItem in
-            NavigationLink {
-              EditMealItemView(editing: mealItem, onSave: onSaveMealItem(_:)) {
-                onDeleteMealItem(mealItem)
-              }
-            } label: {
-              MealItemView(mealItem: mealItem)
-            }
-          }
-          .onDelete {
-            meal.mealItems.remove(atOffsets: $0)
-          }
-        }
-      }
     }
     .navigationTitle(mode.titleText)
     .toolbar {
       Button(mode.saveText, action: onSave)
         .disabled(isSaveDisabled)
     }
+    .toolbar { FormKeyboardToolbar(focused: $focused) }
   }
   
   private func onSave() {
@@ -119,7 +136,9 @@ struct MealItemView: View {
       Text(mealItem.name)
         .font(.headline)
       Spacer()
-      MacrosSummaryView(macros: mealItem.macros)
+      LabeledContent("Calories (kcal)") {
+        Text(mealItem.macros.calories.kcal.formatted(precision: 1))
+      }
     }
   }
 }
