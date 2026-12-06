@@ -10,16 +10,16 @@ final class UserDefaultsManager {
 extension UserDefaultsManager {
   private enum FlagKey: String {
     /// Increment version when health kit auth request changes.
-    /// Latest change: Added HKObjectType.correlationType(forIdentifier: .food)
-    case didRequestHealthKitAuthorization_v1
+    /// Latest change: Added dateOfBirth, biologicalSex
+    case didRequestHealthKitAuthorization_v2
     case useSuggestedTargetMacros
   }
   
   var didRequestHealthKitAuthorization: Bool {
     get {
-      userDefaults.bool(forKey: FlagKey.didRequestHealthKitAuthorization_v1.rawValue)
+      userDefaults.bool(forKey: FlagKey.didRequestHealthKitAuthorization_v2.rawValue)
     } set {
-      userDefaults.set(newValue, forKey: FlagKey.didRequestHealthKitAuthorization_v1.rawValue)
+      userDefaults.set(newValue, forKey: FlagKey.didRequestHealthKitAuthorization_v2.rawValue)
     }
   }
   
@@ -88,6 +88,21 @@ extension UserDefaultsManager {
       )
     } set {
       userDefaults.set(newValue?.rawValue, forKey: Self.activityLevelKey)
+    }
+  }
+}
+
+// MARK: - DietGoal
+
+extension UserDefaultsManager {
+  private static let dietGoalKey = "dietGoal"
+
+  var dietGoal: DietGoal? {
+    get {
+      guard let raw = userDefaults.string(forKey: Self.dietGoalKey) else { return nil }
+      return DietGoal(rawValue: raw)
+    } set {
+      userDefaults.set(newValue?.rawValue, forKey: Self.dietGoalKey)
     }
   }
 }

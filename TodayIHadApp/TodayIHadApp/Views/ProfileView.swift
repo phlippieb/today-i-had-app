@@ -80,7 +80,7 @@ struct ProfileView: View {
           Text(sex.title).tag(sex)
         }
       }
-      Picker("Activity Gevel", selection: $bodyMeasurements.activityLevel) {
+      Picker("Activity Level", selection: $bodyMeasurements.activityLevel) {
         ForEach(ActivityLevel.allCases) { level in
           Text(level.title).tag(level)
         }
