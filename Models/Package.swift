@@ -13,13 +13,15 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(url: "https://github.com/pointfreeco/swift-tagged", from: "0.6.0")
+    .package(url: "https://github.com/pointfreeco/swift-tagged", from: "0.6.0"),
+    .package(url: "https://github.com/pointfreeco/swift-overture", from: "0.5.0"),
   ],
   targets: [
     .target(
       name: "Models",
       dependencies: [
-        .product(name: "Tagged", package: "swift-tagged")
+        .product(name: "Tagged", package: "swift-tagged"),
+        .product(name: "Overture", package: "swift-overture")
       ],
       swiftSettings: [
         .enableUpcomingFeature("ApproachableConcurrency"),
@@ -27,7 +29,10 @@ let package = Package(
     ),
     .testTarget(
       name: "ModelsTests",
-      dependencies: ["Models"],
+      dependencies: [
+        "Models",
+        .product(name: "Overture", package: "swift-overture")
+      ],
       swiftSettings: [
         .enableUpcomingFeature("ApproachableConcurrency"),
       ],
