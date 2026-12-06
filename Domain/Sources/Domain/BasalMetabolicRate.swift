@@ -1,7 +1,7 @@
 import Models
 
 /// Mifflin-St Jeor equation
-func basalMetabolicRate(for measurements: BodyMeasurements) -> Calorie {
+public func basalMetabolicRate(for measurements: BodyMeasurements) -> Calorie {
   .kcal(
     (measurements.weight.kilogram * 10)
   + (measurements.height.meter * 62.5)

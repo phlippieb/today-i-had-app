@@ -11,7 +11,7 @@ struct HomeView: View {
         //        MacrosSummaryView(macros: store.todaysMacros)
         MacrosRingsView(
           macros: store.todaysMacros,
-          target: store.targetMacros
+          target: .init(macros: store.targetMacros)
         )
       }
       
@@ -34,7 +34,7 @@ struct HomeView: View {
       NavigationLink {
         ProfileView(
           bodyMeasurements: store.bodyMeasurements,
-          targetMacros: store.targetMacros
+          targetMacros: .init(macros: store.targetMacros)
         )
       } label: {
         Text("Profile")

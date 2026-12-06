@@ -5,17 +5,28 @@ import Health
 import Domain
 
 @Observable class Store {
+  enum TargetMacrosMode {
+    case custom(Macros)
+    case suggested
+  }
+  
   var bodyMeasurements = BodyMeasurements(
     height: .meter(1.7),
     weight: .kilogram(70),
     age: 30, // TODO: Obtain
     sex: .male, // TODO: Obtain
-    activityLevel: .light
+    activityLevel: .light,
+    dietGoal: .maintenance // TODO: Persist
   )
-  
-  var targetMacros: TargetMacros = .init(macros: .zero)
-  
+  var targetMacrosMode: TargetMacrosMode = .suggested
   var meals: [Meal] = []
+  
+  var targetMacros: Macros {
+    switch self.targetMacrosMode {
+    case .custom(let macros): macros
+    case .suggested: suggestedTargets(for: bodyMeasurements, goal: .maintenance).macros
+    }
+  }
 }
 
 // MARK: - Manage body measurements
@@ -51,23 +62,27 @@ extension Store {
 // MARK: - Manage target macros state
 
 extension Store {
-  func save(_ targetMacros: TargetMacros) {
+  func save(_ mode: TargetMacrosMode) {
     // Update local values
-    self.targetMacros = targetMacros
+    self.targetMacrosMode = mode
     
     // Save to UserDefaults
-    // TODO: Make UserDefaults API simple, manage keys privately
-    UserDefaultsManager().targetMacros = targetMacros.macros
+    switch mode {
+    case .custom(let macros):
+      UserDefaultsManager().useSuggestedTargetMacros = false
+      UserDefaultsManager().targetMacros = macros
+    case .suggested:
+      UserDefaultsManager().useSuggestedTargetMacros = true
+    }
   }
   
   func loadTargetMacros() {
-    if let macros = UserDefaultsManager().targetMacros {
-      self.targetMacros = .init(macros: macros)
+    if
+      !UserDefaultsManager().useSuggestedTargetMacros,
+      let macros = UserDefaultsManager().targetMacros {
+      self.targetMacrosMode = .custom(macros)
     } else {
-      self.targetMacros = Domain.suggestedTargets(
-        for: bodyMeasurements,
-        goal: .maintenance // TODO: Togglable
-      )
+      self.targetMacrosMode = .suggested
     }
   }
 }
@@ -124,13 +139,5 @@ extension Store {
     offsets
       .map { self.meals[$0] }
       .forEach { delete($0, health: health) }
-  }
-}
-
-// MARK: - Load suggested target macros
-
-extension Store {
-  func setTargetMacrosToSuggested() {
-    targetMacros = suggestedTargets(for: bodyMeasurements, goal: .maintenance)
   }
 }

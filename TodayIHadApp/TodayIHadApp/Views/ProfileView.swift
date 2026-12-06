@@ -9,107 +9,237 @@ struct ProfileView: View {
   
   @State var bodyMeasurements: BodyMeasurements
   @State var targetMacros: TargetMacros
-  @State private var isSuggestedValuesConfirmationShown = false
   @State private var healthKitError: Error?
+  @State private var useSuggestedTargetMacros: Bool = true
+  
+  private enum Field: CaseIterable, Hashable {
+    case age, height, weight, sex
+    case calories, proteins, fats, carbs
+  }
+  
+  @FocusState private var focused: Field?
   
   var body: some View {
     Form {
-      Section("Body Measurements") {
-        NumericStepper(value: $bodyMeasurements.height.meter, kind: .height)
-        NumericStepper(value: $bodyMeasurements.weight.kilogram, kind: .weight)
-        
-        Picker("Activity level", selection: $bodyMeasurements.activityLevel) {
-          ForEach(ActivityLevel.allCases) { level in
-            Text(level.title)
-              .tag(level)
-          }
-        }
-        
-        LabeledContent("BMI") {
-          Text(bodyMeasurements.bmi.formatted(precision: 1))
-            .foregroundStyle(.secondary)
-        }
-      }
-      
-      Section {
-        Button {
-          isSuggestedValuesConfirmationShown = true
-        } label: {
-          CardLabel(title: "Update Suggested Daily Targets", systemImage: "wand.and.rays")
-        }
-        .confirmationDialog(
-          "Update daily macro targets to suggested values based on body measurements?",
-          isPresented: $isSuggestedValuesConfirmationShown,
-          titleVisibility: .visible
-        ) {
-          Button("Update", role: .confirm, action: onSetTargetsToSuggestedValues)
-          Button("Cancel", role: .cancel) {}
-        }
-        
-        Button {
-          onRequestHealthKitAuthorization()
-        } label: {
-          CardLabel(title: "Enable HealthKit", systemImage: "heart")
-        }
-      }
-      
-//      Section("Calories Daily Target") {
-//        NumericStepper(
-//          value: $targetMacros.macros.calories.kcal,
-//          kind: .kcal(.lower)
-//        )
-//        NumericStepper(
-//          value: $targetMacros.macros.calories.kcal,
-//          kind: .kcal(.upper)
-//        )
-//      }
-//      
-//      Section("Protein Daily Target") {
-//        NumericStepper(
-//          value: $targetMacros.lowerBound.proteins.gram,
-//          kind: .proteins(.lower)
-//        )
-//        NumericStepper(
-//          value: $targetMacros.upperBound.proteins.gram,
-//          kind: .proteins(.upper)
-//        )
-//      }
-//      
-//      Section("Carbs Daily Target") {
-//        NumericStepper(
-//          value: $targetMacros.lowerBound.carbs.gram,
-//          kind: .carbs(.lower)
-//        )
-//        NumericStepper(
-//          value: $targetMacros.upperBound.carbs.gram,
-//          kind: .carbs(.upper)
-//        )
-//      }
-//      
-//      Section("Fats Daily Target") {
-//        NumericStepper(
-//          value: $targetMacros.lowerBound.fats.gram,
-//          kind: .fats(.lower)
-//        )
-//        NumericStepper(
-//          value: $targetMacros.upperBound.fats.gram,
-//          kind: .fats(.upper)
-//        )
-//      }
+      aboutMeSection()
+      infoSection()
+      targetMacrosSection()
+      buttonsSection()
     }
+    .listSectionSpacing(.custom(32))
     .navigationTitle("Profile")
     .toolbar {
       Button("Save", action: onSave)
+    }
+    .toolbar {
+      FormKeyboardToolbar(focused: $focused)
     }
     .alert(error: $healthKitError) {
       Button("OK") { healthKitError = nil }
     }
   }
   
-  private func onSetTargetsToSuggestedValues() {
-    // TODO: Toggleable goal
-    targetMacros = suggestedTargets(for: bodyMeasurements, goal: .maintenance)
-    //bodyMeasurements.suggestedTargetMacros
+  private func aboutMeSection() -> some View {
+    Section {
+      NumberFieldRow(
+        title: "Age",
+        value: $bodyMeasurements.age,
+        field: Field.age,
+        focused: $focused,
+        format: .number,
+        keyboardType: .numberPad,
+      )
+      NumberFieldRow(
+        title: "Height (m)",
+        value: $bodyMeasurements.height.meter,
+        field: Field.height,
+        focused: $focused,
+        format: .number.precision(.fractionLength(2)),
+      )
+      NumberFieldRow(
+        title: "Weight (kg)",
+        value: $bodyMeasurements.weight.kilogram,
+        field: Field.weight,
+        focused: $focused,
+        format: .number.precision(.fractionLength(2)),
+      )
+      Picker("Sex", selection: $bodyMeasurements.sex) {
+        ForEach(Sex.allCases) { sex in
+          Text(sex.title).tag(sex)
+        }
+      }
+      Picker("Activity Gevel", selection: $bodyMeasurements.activityLevel) {
+        ForEach(ActivityLevel.allCases) { level in
+          Text(level.title).tag(level)
+        }
+      }
+      Picker("Diet Goal", selection: $bodyMeasurements.dietGoal) {
+        ForEach(DietGoal.allCases) { goal in
+          Text(goal.title).tag(goal)
+        }
+      }
+    } header: {
+      HStack {
+        Image(systemName: "scalemass")
+        Text("About Me")
+      }
+    }
+  }
+  
+  private func infoSection() -> some View {
+    Section {
+      LabeledContent("BMI") {
+        Text(bodyMeasurements.bmi.formatted(precision: 1))
+          .foregroundStyle(.secondary)
+      }
+      LabeledContent("BMR (kcal)") {
+        Text(
+          basalMetabolicRate(for: bodyMeasurements).kcal.formatted(precision: 0)
+        )
+      }
+      LabeledContent("TDEE (kcal)") {
+        Text(
+          totalDailyEnergyExpenditure(for: bodyMeasurements).kcal.formatted(precision: 0)
+        )
+      }
+    } header: {
+      HStack {
+        Image(systemName: "info.circle")
+        Text("Info")
+      }
+    } footer: {
+      Text(
+        "Basal metabolic rate (BMR) is an estimate of how many calories you burn per day at "
+        + "your baseline, based on your height, weight, age, and sex.\n"
+        + "Total daily energy expenditure (TDEE) is an estimate of how many calories you burn per "
+        + "day at your activity level.")
+    }
+  }
+  
+  private func targetMacrosSection() -> some View {
+    Section {
+      LabeledContent("Use suggested") {
+        Toggle.init("", isOn: $useSuggestedTargetMacros)
+      }
+      if useSuggestedTargetMacros {
+        targetMacrosSuggestedRows()
+      } else {
+        targetMacrosCustomRows()
+      }
+    } header: {
+      HStack {
+        Image(systemName: "target")
+        Text("Macro Targets")
+      }
+    } footer: {
+      Text(
+        "Specify your target value for each macro. Target ranges are computed automatically."
+      )
+    }
+  }
+  
+  private func targetMacrosSuggestedRows() -> some View {
+    Group {
+      LabeledContent("Calories (kcal)") {
+        Text(
+          targetMacros.calories.lowerBound.formatted(precision: 0) + "-"
+          + targetMacros.calories.upperBound.formatted(precision: 0)
+        )
+        .foregroundStyle(.secondary)
+      }
+      LabeledContent("Proteins (g)") {
+        Text(
+          targetMacros.proteins.lowerBound.formatted(precision: 0) + "-"
+          + targetMacros.proteins.upperBound.formatted(precision: 0)
+        )
+        .foregroundStyle(.secondary)
+      }
+      LabeledContent("Fats (g)") {
+        Text(
+          targetMacros.fats.lowerBound.formatted(precision: 0) + "-"
+          + targetMacros.fats.upperBound.formatted(precision: 0),
+        )
+        .foregroundStyle(.secondary)
+      }
+      LabeledContent("Carbs (g)") {
+        Text(
+          targetMacros.carbs.lowerBound.formatted(precision: 0) + "-"
+          + targetMacros.carbs.upperBound.formatted(precision: 0),
+        )
+        .foregroundStyle(.secondary)
+      }
+    }
+  }
+  
+  private func targetMacrosCustomRows() -> some View {
+    Group {
+      NumberFieldRow(
+        title: "Calories (kcal)",
+        summary: "Calories Range (kcal): "
+        + targetMacros.calories.lowerBound.formatted(precision: 0) + "-"
+        + targetMacros.calories.upperBound.formatted(precision: 0),
+        value: $targetMacros.macros.calories.kcal,
+        field: Field.calories,
+        focused: $focused,
+        format: .number.precision(.fractionLength(0)),
+        keyboardType: .numberPad,
+      )
+      NumberFieldRow(
+        title: "Proteins (g)",
+        summary: "Proteins Range (g): "
+        + targetMacros.proteins.lowerBound.formatted(precision: 0) + "-"
+        + targetMacros.proteins.upperBound.formatted(precision: 0),
+        value: $targetMacros.macros.proteins.gram,
+        field: Field.proteins,
+        focused: $focused,
+        format: .number.precision(.fractionLength(1)),
+        keyboardType: .decimalPad,
+      )
+      NumberFieldRow(
+        title: "Fats (g)",
+        summary: "Fats Range (g): "
+        + targetMacros.fats.lowerBound.formatted(precision: 0) + "-"
+        + targetMacros.fats.upperBound.formatted(precision: 0),
+        value: $targetMacros.macros.fats.gram,
+        field: Field.fats,
+        focused: $focused,
+        format: .number.precision(.fractionLength(1)),
+        keyboardType: .decimalPad,
+      )
+      NumberFieldRow(
+        title: "Carbs (g)",
+        summary: "Carbs Range (g)"
+        + targetMacros.carbs.lowerBound.formatted(precision: 0) + "-"
+        + targetMacros.carbs.upperBound.formatted(precision: 0),
+        value: $targetMacros.macros.carbs.gram,
+        field: Field.carbs,
+        focused: $focused,
+        format: .number.precision(.fractionLength(1)),
+        keyboardType: .decimalPad,
+      )
+    }
+  }
+  
+  private func buttonsSection() -> some View {
+    Section {
+      Button {
+        onRequestHealthKitAuthorization()
+      } label: {
+        CardLabel(
+          title: UserDefaultsManager().didRequestHealthKitAuthorization
+          ? "Re-authorize HealthKit"
+          : "Authorize HealthKit",
+          systemImage: "heart"
+        )
+      }
+    } header: {
+      HStack {
+        Image(systemName: "heart")
+        Text("HealthKit")
+      }
+    } footer: {
+      Text("Your personal and meal data is backed by Apple HealthKit. Authorise HealthKit to use the app.")
+    }
   }
   
   private func onRequestHealthKitAuthorization() {
@@ -123,85 +253,16 @@ struct ProfileView: View {
   }
   
   private func onSave() {
-    store.save(targetMacros)
+    if useSuggestedTargetMacros {
+      store.save(.suggested)
+    } else {
+      store.save(.custom(targetMacros.macros))
+    }
+    
     Task {
       await store.save(bodyMeasurements)
     }
     dismiss()
-  }
-}
-
-private struct NumericStepper: View {
-  enum Kind {
-    case height, weight, kcal(RangeBound), proteins(RangeBound), carbs(RangeBound), fats(RangeBound)
-  }
-  
-  enum RangeBound {
-    case lower, upper
-  }
-  
-  let value: Binding<Double>
-  let kind: Kind
-
-  var body: some View {
-    Stepper(
-      kind.label(value.wrappedValue),
-      value: value,
-      in: kind.range,
-      step: kind.step
-    )
-  }
-}
-
-private extension NumericStepper.Kind {
-  func label(_ value: Double) -> String {
-    labelPrefix + "\(value.formatted(precision: labelPrecision)) " + labelUnit
-  }
-  
-  private var labelPrefix: String {
-    switch self {
-    case .height: "Height: "
-    case .weight: "Weight: "
-    case .kcal(.lower), .proteins(.lower), .carbs(.lower), .fats(.lower): "Lower: "
-    case .kcal(.upper), .proteins(.upper), .carbs(.upper), .fats(.upper): "Upper: "
-    }
-  }
-  
-  private var labelPrecision: Int {
-    switch self {
-    case .height: 2
-    case .weight: 1
-    default: 0
-    }
-  }
-  
-  private var labelUnit: String {
-    switch self {
-    case .height: "m"
-    case .weight: "kg"
-    case .kcal: "kcal"
-    default: "g"
-    }
-  }
-  
-  var range: ClosedRange<Double> {
-    switch self {
-    case .height: 0...2.5
-    case .weight: 0...300
-    case .kcal: 0...9000
-    case .proteins: 0...1000
-    case .carbs: 0...1000
-    case .fats: 0...1000
-    }
-  }
-  
-  var step: Double {
-    switch self {
-    case .height: 0.01
-    case .weight: 0.1
-    case .kcal: 10
-    default: 1
-    }
   }
 }
 
@@ -211,6 +272,26 @@ private extension ActivityLevel {
     case .light: "Light"
     case .moderate: "Moderate"
     case .heavy: "Heavy"
+    }
+  }
+}
+
+private extension Sex {
+  var title: String {
+    switch self {
+    case .female: "Female"
+    case .male: "Male"
+    case .other: "Other"
+    }
+  }
+}
+
+private extension DietGoal {
+  var title: String {
+    switch self {
+    case .weightLoss: "Weight Loss"
+    case .maintenance: "Maintenance"
+    case .muscleGain: "Muscle Gain"
     }
   }
 }

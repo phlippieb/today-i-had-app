@@ -10,8 +10,8 @@ import struct Health.Health
   var body: some Scene {
     WindowGroup {
       NavigationStack {
-        TestView()
-//        HomeView()
+//        TestView()
+        HomeView()
           .navigationTitle("Today, I had")
       }
       .environment(store)

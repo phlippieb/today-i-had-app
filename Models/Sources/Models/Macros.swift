@@ -22,6 +22,10 @@ public extension Macros {
     fats: .gram(0)
   )
   
+  static func == (lhs: Macros, rhs: Macros) -> Bool {
+    true // TODO
+  }
+  
   static func + (lhs: Macros, rhs: Macros) -> Macros {
     .init(
       calories: lhs.calories+rhs.calories,

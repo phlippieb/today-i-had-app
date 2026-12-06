@@ -40,7 +40,9 @@ extension TargetRange {
   static func plusMinusPercent(_ percent: Double) -> Self {
     Self { target in
       let tolerance = target * percent
-      return (target - tolerance)...(target + tolerance)
+      let min = target - tolerance
+      let max = target + tolerance
+      return min...(max > min ? max : min+1)
     }
   }
   
@@ -49,7 +51,9 @@ extension TargetRange {
       let original = self.bounds(target)
       let lower = Swift.min(target - original.lowerBound, min)
       let upper = Swift.min(original.upperBound - target, min)
-      return (target - max(lower, min))...(target + max(upper, min))
+      let min = target - max(lower, min)
+      let max = (target + max(upper, min))
+      return min...(max > min ? max : min+1)
     }
   }
   
@@ -58,8 +62,9 @@ extension TargetRange {
       let original = self.bounds(target)
       let adjustedLower = max(original.lowerBound, min)
       let shift = adjustedLower - original.lowerBound
-      return (original.lowerBound + shift)...(original.upperBound + shift)
+      let min = original.lowerBound + shift
+      let max = original.upperBound + shift
+      return min...(max > min ? max : min+1)
     }
   }
 }
-

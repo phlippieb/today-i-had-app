@@ -12,6 +12,7 @@ extension UserDefaultsManager {
     /// Increment version when health kit auth request changes.
     /// Latest change: Added HKObjectType.correlationType(forIdentifier: .food)
     case didRequestHealthKitAuthorization_v1
+    case useSuggestedTargetMacros
   }
   
   var didRequestHealthKitAuthorization: Bool {
@@ -19,6 +20,14 @@ extension UserDefaultsManager {
       userDefaults.bool(forKey: FlagKey.didRequestHealthKitAuthorization_v1.rawValue)
     } set {
       userDefaults.set(newValue, forKey: FlagKey.didRequestHealthKitAuthorization_v1.rawValue)
+    }
+  }
+  
+  var useSuggestedTargetMacros: Bool {
+    get {
+      userDefaults.bool(forKey: FlagKey.useSuggestedTargetMacros.rawValue)
+    } set {
+      userDefaults.set(newValue, forKey: FlagKey.useSuggestedTargetMacros.rawValue)
     }
   }
 }

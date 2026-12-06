@@ -1,6 +1,6 @@
 import Models
 
-func totalDailyEnergyExpenditure(for measurements: BodyMeasurements) -> Calorie {
+public func totalDailyEnergyExpenditure(for measurements: BodyMeasurements) -> Calorie {
   .kcal(
     basalMetabolicRate(for: measurements).kcal * measurements.activityLevel.tdeeFactor
   )
