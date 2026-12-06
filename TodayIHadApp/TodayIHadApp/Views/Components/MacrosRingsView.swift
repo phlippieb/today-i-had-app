@@ -145,6 +145,6 @@ struct MacrosRingsView: View {
     ? info.amount / info.target.lowerBound
     : (info.amount <= info.target.upperBound)
     ? 1
-    : info.amount
+    : info.amount / info.target.upperBound
   }
 }

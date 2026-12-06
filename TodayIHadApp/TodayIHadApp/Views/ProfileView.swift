@@ -11,6 +11,7 @@ struct ProfileView: View {
   @State var targetMacros: TargetMacros
   @State private var healthKitError: Error?
   @State private var useSuggestedTargetMacros: Bool = true
+  @State private var didLoadInitialMode = false
   
   private enum Field: CaseIterable, Hashable {
     case age, height, weight, sex
@@ -18,6 +19,10 @@ struct ProfileView: View {
   }
   
   @FocusState private var focused: Field?
+
+  private var suggestedTargetMacros: TargetMacros {
+    suggestedTargets(for: bodyMeasurements, goal: bodyMeasurements.dietGoal)
+  }
   
   var body: some View {
     Form {
