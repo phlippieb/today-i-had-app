@@ -53,49 +53,49 @@ struct ProfileView: View {
         }
       }
       
-      Section("Calories Daily Target") {
-        NumericStepper(
-          value: $targetMacros.lowerBound.calories.kcal,
-          kind: .kcal(.lower)
-        )
-        NumericStepper(
-          value: $targetMacros.upperBound.calories.kcal,
-          kind: .kcal(.upper)
-        )
-      }
-      
-      Section("Protein Daily Target") {
-        NumericStepper(
-          value: $targetMacros.lowerBound.proteins.gram,
-          kind: .proteins(.lower)
-        )
-        NumericStepper(
-          value: $targetMacros.upperBound.proteins.gram,
-          kind: .proteins(.upper)
-        )
-      }
-      
-      Section("Carbs Daily Target") {
-        NumericStepper(
-          value: $targetMacros.lowerBound.carbs.gram,
-          kind: .carbs(.lower)
-        )
-        NumericStepper(
-          value: $targetMacros.upperBound.carbs.gram,
-          kind: .carbs(.upper)
-        )
-      }
-      
-      Section("Fats Daily Target") {
-        NumericStepper(
-          value: $targetMacros.lowerBound.fats.gram,
-          kind: .fats(.lower)
-        )
-        NumericStepper(
-          value: $targetMacros.upperBound.fats.gram,
-          kind: .fats(.upper)
-        )
-      }
+//      Section("Calories Daily Target") {
+//        NumericStepper(
+//          value: $targetMacros.macros.calories.kcal,
+//          kind: .kcal(.lower)
+//        )
+//        NumericStepper(
+//          value: $targetMacros.macros.calories.kcal,
+//          kind: .kcal(.upper)
+//        )
+//      }
+//      
+//      Section("Protein Daily Target") {
+//        NumericStepper(
+//          value: $targetMacros.lowerBound.proteins.gram,
+//          kind: .proteins(.lower)
+//        )
+//        NumericStepper(
+//          value: $targetMacros.upperBound.proteins.gram,
+//          kind: .proteins(.upper)
+//        )
+//      }
+//      
+//      Section("Carbs Daily Target") {
+//        NumericStepper(
+//          value: $targetMacros.lowerBound.carbs.gram,
+//          kind: .carbs(.lower)
+//        )
+//        NumericStepper(
+//          value: $targetMacros.upperBound.carbs.gram,
+//          kind: .carbs(.upper)
+//        )
+//      }
+//      
+//      Section("Fats Daily Target") {
+//        NumericStepper(
+//          value: $targetMacros.lowerBound.fats.gram,
+//          kind: .fats(.lower)
+//        )
+//        NumericStepper(
+//          value: $targetMacros.upperBound.fats.gram,
+//          kind: .fats(.upper)
+//        )
+//      }
     }
     .navigationTitle("Profile")
     .toolbar {

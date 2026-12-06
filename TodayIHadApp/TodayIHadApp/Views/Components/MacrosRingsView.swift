@@ -1,5 +1,6 @@
 import SwiftUI
 import Models
+import Domain
 
 struct MacrosRingsView: View {
   private typealias MacroInfo = (
@@ -19,28 +20,28 @@ struct MacrosRingsView: View {
         name: "Calories",
         unit: "kcal",
         amount: macros.calories.kcal,
-        target: target.lowerBound.calories.kcal ... target.upperBound.calories.kcal,
+        target: target.calories,
         color: .blue
       ),
       (
         name: "Proteins",
         unit: "g",
         amount: macros.proteins.gram,
-        target: target.lowerBound.proteins.gram ... target.upperBound.proteins.gram,
+        target: target.proteins,
         color: .green
       ),
       (
         name: "Carbs",
         unit: "g",
         amount: macros.carbs.gram,
-        target: target.lowerBound.carbs.gram ... target.upperBound.carbs.gram,
+        target: target.carbs,
         color: .yellow
       ),
       (
         name: "Fats",
         unit: "g",
         amount: macros.fats.gram,
-        target: target.lowerBound.fats.gram ... target.upperBound.fats.gram,
+        target: target.fats,
         color: .red
       ),
     ]

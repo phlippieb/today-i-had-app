@@ -13,10 +13,7 @@ import Domain
     activityLevel: .light
   )
   
-  var targetMacros: TargetMacros = .init(
-    lowerBound: .zero,
-    upperBound: .zero
-  )
+  var targetMacros: TargetMacros = .init(macros: .zero)
   
   var meals: [Meal] = []
 }
@@ -60,15 +57,18 @@ extension Store {
     
     // Save to UserDefaults
     // TODO: Make UserDefaults API simple, manage keys privately
-    UserDefaultsManager().targetMacros = targetMacros
+    UserDefaultsManager().targetMacros = targetMacros.macros
   }
   
   func loadTargetMacros() {
-    let suggested = Domain.suggestedTargets(
-      for: bodyMeasurements,
-      goal: .maintenance // TODO: Togglable
-    )
-    self.targetMacros = UserDefaultsManager().targetMacros ?? suggested
+    if let macros = UserDefaultsManager().targetMacros {
+      self.targetMacros = .init(macros: macros)
+    } else {
+      self.targetMacros = Domain.suggestedTargets(
+        for: bodyMeasurements,
+        goal: .maintenance // TODO: Togglable
+      )
+    }
   }
 }
 
