@@ -24,7 +24,7 @@ import Domain
   var targetMacros: Macros {
     switch self.targetMacrosMode {
     case .custom(let macros): macros
-    case .suggested: suggestedTargets(for: bodyMeasurements, goal: .maintenance).macros
+    case .suggested: suggestedTargets(for: bodyMeasurements, goal: bodyMeasurements.dietGoal).macros
     }
   }
 }
@@ -35,6 +35,9 @@ extension Store {
   func loadBodyMeasurements(health: Health = .live) async throws {
     if let activityLevel = UserDefaultsManager().activityLevel {
       bodyMeasurements.activityLevel = activityLevel
+    }
+    if let dietGoal = UserDefaultsManager().dietGoal {
+      bodyMeasurements.dietGoal = dietGoal
     }
     if let height = try? await health.bodyMeasurements.getHeight() {
       bodyMeasurements.height = height
@@ -58,6 +61,7 @@ extension Store {
     self.bodyMeasurements = bodyMeasurements
     
     UserDefaultsManager().activityLevel = bodyMeasurements.activityLevel
+    UserDefaultsManager().dietGoal = bodyMeasurements.dietGoal
     
     // Manager only writes if the value is different from the latest stored.
     try? await health.bodyMeasurements.setHeight(bodyMeasurements.height)
