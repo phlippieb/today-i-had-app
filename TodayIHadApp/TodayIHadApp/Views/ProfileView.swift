@@ -39,6 +39,13 @@ struct ProfileView: View {
     .toolbar {
       FormKeyboardToolbar(focused: $focused)
     }
+    .onAppear(perform: loadInitialMode)
+    .onChange(of: useSuggestedTargetMacros) { _, isSuggested in
+      guard didLoadInitialMode else { return }
+      if !isSuggested {
+        targetMacros = suggestedTargetMacros
+      }
+    }
     .alert(error: $healthKitError) {
       Button("OK") { healthKitError = nil }
     }
@@ -144,32 +151,33 @@ struct ProfileView: View {
   }
   
   private func targetMacrosSuggestedRows() -> some View {
-    Group {
+    let suggested = suggestedTargetMacros
+    return Group {
       LabeledContent("Calories (kcal)") {
         Text(
-          targetMacros.calories.lowerBound.formatted(precision: 0) + "-"
-          + targetMacros.calories.upperBound.formatted(precision: 0)
+          suggested.calories.lowerBound.formatted(precision: 0) + "-"
+          + suggested.calories.upperBound.formatted(precision: 0)
         )
         .foregroundStyle(.secondary)
       }
       LabeledContent("Proteins (g)") {
         Text(
-          targetMacros.proteins.lowerBound.formatted(precision: 0) + "-"
-          + targetMacros.proteins.upperBound.formatted(precision: 0)
+          suggested.proteins.lowerBound.formatted(precision: 0) + "-"
+          + suggested.proteins.upperBound.formatted(precision: 0)
         )
         .foregroundStyle(.secondary)
       }
       LabeledContent("Fats (g)") {
         Text(
-          targetMacros.fats.lowerBound.formatted(precision: 0) + "-"
-          + targetMacros.fats.upperBound.formatted(precision: 0),
+          suggested.fats.lowerBound.formatted(precision: 0) + "-"
+          + suggested.fats.upperBound.formatted(precision: 0),
         )
         .foregroundStyle(.secondary)
       }
       LabeledContent("Carbs (g)") {
         Text(
-          targetMacros.carbs.lowerBound.formatted(precision: 0) + "-"
-          + targetMacros.carbs.upperBound.formatted(precision: 0),
+          suggested.carbs.lowerBound.formatted(precision: 0) + "-"
+          + suggested.carbs.upperBound.formatted(precision: 0),
         )
         .foregroundStyle(.secondary)
       }
@@ -257,6 +265,21 @@ struct ProfileView: View {
     }
   }
   
+  private func loadInitialMode() {
+    guard !didLoadInitialMode else { return }
+
+    switch store.targetMacrosMode {
+    case .suggested:
+      useSuggestedTargetMacros = true
+      targetMacros = suggestedTargetMacros
+    case .custom(let macros):
+      useSuggestedTargetMacros = false
+      targetMacros = .init(macros: macros)
+    }
+
+    didLoadInitialMode = true
+  }
+
   private func onSave() {
     if useSuggestedTargetMacros {
       store.save(.suggested)

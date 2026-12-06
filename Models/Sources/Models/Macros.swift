@@ -1,6 +1,6 @@
 import Tagged
 
-public struct Macros : Sendable{
+public struct Macros: Sendable, Equatable {
   public var calories: Calorie
   public var proteins: Weight
   public var carbs: Weight
@@ -23,7 +23,10 @@ public extension Macros {
   )
   
   static func == (lhs: Macros, rhs: Macros) -> Bool {
-    true // TODO
+    lhs.calories.kcal == rhs.calories.kcal &&
+      lhs.proteins.gram == rhs.proteins.gram &&
+      lhs.carbs.gram == rhs.carbs.gram &&
+      lhs.fats.gram == rhs.fats.gram
   }
   
   static func + (lhs: Macros, rhs: Macros) -> Macros {

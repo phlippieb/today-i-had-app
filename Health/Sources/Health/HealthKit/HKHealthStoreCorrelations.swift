@@ -3,7 +3,7 @@ internal import HealthKit
 extension HKHealthStore: CorrelationsStore {
   func get(with mealId: UUID?) async throws -> [HKCorrelation] {
     try await HKSampleQueryDescriptor<HKCorrelation>
-      .foodCorrelations()
+      .foodCorrelations(mealId: mealId)
       .result(for: self)
   }
   
