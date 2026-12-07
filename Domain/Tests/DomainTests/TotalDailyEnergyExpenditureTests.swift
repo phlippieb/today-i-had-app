@@ -96,7 +96,7 @@ private func mifflinStJeorKcal(
   switch sex {
   case .male: return base + 5
   case .female: return base - 161
-  case .other: return base
+  case .other: return base - 78
   }
 }
 

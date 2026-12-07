@@ -15,7 +15,8 @@ private extension Sex {
     switch self {
     case .male: +5
     case .female: -161
-    case .other: 0
+    // Midpoint of the male and female constants; a documented placeholder.
+    case .other: -78
     }
   }
 }

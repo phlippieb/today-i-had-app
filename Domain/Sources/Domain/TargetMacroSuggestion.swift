@@ -22,86 +22,84 @@ public func suggestedTargets(
   for measurements: BodyMeasurements,
   goal: DietGoal,
 ) -> SuggestedTargets {
-  let calories = suggestedCalories(for: measurements, goal: goal)
-  let proteins = suggestedProteins(for: measurements.weight, goal: goal)
-  let fats = suggestedFats(for: measurements.weight, goal: goal)
-  let carbs = remainingCarbs(from: calories, proteins: proteins, fats: fats)
+  let weightKg = measurements.weight.kilogram
+  let tdee = totalDailyEnergyExpenditure(for: measurements).kcal
+  let rawEnergy = tdee + goal.energyAdjustment(forWeightKg: weightKg)
+  let energy = Swift.max(rawEnergy, SuggestedTargets.energyFloor)
+  let energyWasFloored = energy > rawEnergy
+
+  var proteinGrams = weightKg * goal.proteinFactor
+  var fatGrams = Swift.max(SuggestedTargets.fatFloorPerKilogram * weightKg, SuggestedTargets.fatEnergyShare * energy / SuggestedTargets.perGramFat)
+  var carbsGrams = SuggestedTargets.carbs(energy: energy, proteinGrams: proteinGrams, fatGrams: fatGrams)
+  var status: SuggestedTargets.Status = energyWasFloored ? .energyFloored : .balanced
+
+  if carbsGrams < 0 {
+    // Defensive: with the current fat formula this is already a no-op.
+    fatGrams = Swift.max(fatGrams, SuggestedTargets.fatFloorPerKilogram * weightKg)
+    carbsGrams = SuggestedTargets.carbs(energy: energy, proteinGrams: proteinGrams, fatGrams: fatGrams)
+  }
+
+  if carbsGrams < 0 {
+    proteinGrams = weightKg * SuggestedTargets.proteinFallbackFactor
+    carbsGrams = SuggestedTargets.carbs(energy: energy, proteinGrams: proteinGrams, fatGrams: fatGrams)
+  }
+
+  if carbsGrams < 0 {
+    carbsGrams = 0
+    status = .notEnergyBalanced
+  }
 
   let macros = Macros(
-    calories: calories,
-    proteins: proteins,
-    carbs: carbs,
-    fats: fats
+    calories: .kcal(energy),
+    proteins: .gram(proteinGrams),
+    carbs: .gram(carbsGrams),
+    fats: .gram(fatGrams)
   )
 
   return SuggestedTargets(
     macros: TargetMacros(macros: macros),
-    status: .balanced
+    status: status
   )
 }
 
-private func suggestedCalories(
-  for measurements: BodyMeasurements,
-  goal: DietGoal
-) -> Calorie {
-  totalDailyEnergyExpenditure(for: measurements) + goal.caloriesAdjustmentAmount
-}
+// MARK: - Calculation helpers
 
-private func suggestedProteins(
-  for weight: Weight,
-  goal: DietGoal
-) -> Weight {
-  .gram(weight.kilogram * goal.gramProteinPerKilogramBodyweight.gram)
-}
+private extension SuggestedTargets {
+  static let energyFloor: Double = 1200
+  static let fatFloorPerKilogram: Double = 0.5
+  static let fatEnergyShare: Double = 0.25
+  static let proteinFallbackFactor: Double = 1.6
 
-private func suggestedFats(
-  for weight: Weight,
-  goal: DietGoal
-) -> Weight {
-  .gram(weight.kilogram * goal.gramFatPerKilogramBodyweight.gram)
-}
+  static let perGramProtein: Double = 4
+  static let perGramFat: Double = 9
+  static let perGramCarbs: Double = 4
 
-private func remainingCarbs(
-  from calories: Calorie,
-  proteins: Weight,
-  fats: Weight
-) -> Weight {
-  let proteinsKcal = proteins.gram * Calorie.perGramProtein.kcal
-  let fatsKcal = fats.gram * Calorie.perGramFats.kcal
-  let remaining = calories.kcal - proteinsKcal - fatsKcal
-  return .gram(remaining / Calorie.perGramCarbs.kcal)
+  static func carbs(
+    energy: Double,
+    proteinGrams: Double,
+    fatGrams: Double
+  ) -> Double {
+    (energy - perGramProtein * proteinGrams - perGramFat * fatGrams) / perGramCarbs
+  }
 }
-
-// MARK: - Constants
 
 private extension DietGoal {
-  var caloriesAdjustmentAmount: Calorie {
+  func energyAdjustment(forWeightKg weightKg: Double) -> Double {
     switch self {
-    case .weightLoss: .kcal(-300)
-    case .maintenance: .kcal(0)
-    case .muscleGain: .kcal(+300)
+    case .weightLoss:
+      -Swift.min(0.005 * weightKg * 7700 / 7, 500)
+    case .maintenance:
+      0
+    case .muscleGain:
+      Swift.min(0.0025 * weightKg * 7700 / 7, 300)
     }
   }
-  
-  var gramProteinPerKilogramBodyweight: Weight {
-    switch self {
-    case .weightLoss: .gram(2.4)
-    case .maintenance: .gram(2.2)
-    case .muscleGain: .gram(2.0)
-    }
-  }
-  
-  var gramFatPerKilogramBodyweight: Weight {
-    switch self {
-    case .weightLoss: .gram(0.7)
-    case .maintenance: .gram(0.75)
-    case .muscleGain: .gram(0.8)
-    }
-  }
-}
 
-private extension Calorie {
-  static let perGramProtein: Self = .kcal(4)
-  static let perGramFats: Self = .kcal(9)
-  static let perGramCarbs: Self = .kcal(4)
+  var proteinFactor: Double {
+    switch self {
+    case .weightLoss: 2.0
+    case .maintenance: 1.8
+    case .muscleGain: 1.8
+    }
+  }
 }
