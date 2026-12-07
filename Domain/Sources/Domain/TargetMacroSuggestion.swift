@@ -2,22 +2,41 @@ import Models
 
 // MARK: - Target Calculation
 
+public struct SuggestedTargets {
+  public var macros: TargetMacros
+  public var status: Status
+
+  public enum Status: Sendable, Equatable {
+    case balanced
+    case energyFloored
+    case notEnergyBalanced
+  }
+
+  public init(macros: TargetMacros, status: Status) {
+    self.macros = macros
+    self.status = status
+  }
+}
+
 public func suggestedTargets(
   for measurements: BodyMeasurements,
   goal: DietGoal,
-) -> TargetMacros {
+) -> SuggestedTargets {
   let calories = suggestedCalories(for: measurements, goal: goal)
   let proteins = suggestedProteins(for: measurements.weight, goal: goal)
   let fats = suggestedFats(for: measurements.weight, goal: goal)
   let carbs = remainingCarbs(from: calories, proteins: proteins, fats: fats)
-  
-  return .init(
-    macros: .init(
-      calories: calories,
-      proteins: proteins,
-      carbs: carbs,
-      fats: fats
-    )
+
+  let macros = Macros(
+    calories: calories,
+    proteins: proteins,
+    carbs: carbs,
+    fats: fats
+  )
+
+  return SuggestedTargets(
+    macros: TargetMacros(macros: macros),
+    status: .balanced
   )
 }
 

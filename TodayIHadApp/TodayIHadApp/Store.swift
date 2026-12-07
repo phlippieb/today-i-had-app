@@ -24,7 +24,7 @@ import Domain
   var targetMacros: Macros {
     switch self.targetMacrosMode {
     case .custom(let macros): macros
-    case .suggested: suggestedTargets(for: bodyMeasurements, goal: bodyMeasurements.dietGoal).macros
+    case .suggested: suggestedTargets(for: bodyMeasurements, goal: bodyMeasurements.dietGoal).macros.macros
     }
   }
 }

@@ -21,7 +21,7 @@ struct ProfileView: View {
   @FocusState private var focused: Field?
 
   private var suggestedTargetMacros: TargetMacros {
-    suggestedTargets(for: bodyMeasurements, goal: bodyMeasurements.dietGoal)
+    suggestedTargets(for: bodyMeasurements, goal: bodyMeasurements.dietGoal).macros
   }
   
   var body: some View {
