@@ -15,8 +15,7 @@ import SwiftUI
 ///       field: .height,
 ///       focused: $focused,
 ///       value: $height,
-///       format: .number.precision(.fractionLength(2)),
-///       stepper: .init(range: 0...2.5, step: 0.01, unit: "m")
+///       format: .number.precision(.fractionLength(2))
 ///     )
 ///   }
 ///   .toolbar { FormKeyboardToolbar(focused: $focused) }
@@ -86,29 +85,69 @@ struct EditableRow<Field: Hashable, Value: View, Editor: View>: View {
 
 struct NumberFieldRow<Field: Hashable, Format: ParseableFormatStyle>: View
 where Format.FormatInput == Double, Format.FormatOutput == String {
-  struct StepperConfig {
-    var range: ClosedRange<Double>
-    var step: Double
-    var unit: String = ""
-  }
-
   let title: String
   var summary: String?
-  @Binding var value: Double
+  @Binding var value: Double?
   let field: Field
   @FocusState.Binding var focused: Field?
   let format: Format
   var keyboardType: UIKeyboardType = .decimalPad
-  var stepper: StepperConfig?
 
-  private var step: Double {
-    stepper?.step ?? 0
+  @State private var text: String = ""
+
+  private var isEditing: Bool {
+    focused == field
   }
 
   private var displayText: String {
-    let formatted = value.formatted(format)
-    guard let unit = stepper?.unit, !unit.isEmpty else { return formatted }
-    return "\(formatted) \(unit)"
+    value.map { $0.formatted(format) } ?? ""
+  }
+
+  init(
+    title: String,
+    summary: String? = nil,
+    value: Binding<Double?>,
+    field: Field,
+    focused: FocusState<Field?>.Binding,
+    format: Format,
+    keyboardType: UIKeyboardType = .decimalPad
+  ) {
+    self.title = title
+    self.summary = summary
+    self._value = value
+    self.field = field
+    self._focused = focused
+    self.format = format
+    self.keyboardType = keyboardType
+  }
+
+  /// Bridges a non-optional binding for rows where empty is not allowed.
+  init(
+    title: String,
+    summary: String? = nil,
+    value: Binding<Double>,
+    field: Field,
+    focused: FocusState<Field?>.Binding,
+    format: Format,
+    keyboardType: UIKeyboardType = .decimalPad
+  ) {
+    let optionalValue: Binding<Double?> = Binding(
+      get: { value.wrappedValue },
+      set: { newValue in
+        if let newValue {
+          value.wrappedValue = newValue
+        }
+      }
+    )
+    self.init(
+      title: title,
+      summary: summary,
+      value: optionalValue,
+      field: field,
+      focused: focused,
+      format: format,
+      keyboardType: keyboardType
+    )
   }
 
   var body: some View {
@@ -121,35 +160,33 @@ where Format.FormatInput == Double, Format.FormatOutput == String {
       Text(displayText)
         .monospacedDigit()
     } editor: {
-      HStack(spacing: 8) {
-        TextField(title, value: $value, format: format)
-          .keyboardType(keyboardType)
-          .multilineTextAlignment(.trailing)
-          .focused($focused, equals: field)
-        HStack(spacing: 4) {
-          stepButton(-step, range: stepper?.range)
-          stepButton(step, range: stepper?.range)
+      TextField(title, text: $text)
+        .keyboardType(keyboardType)
+        .multilineTextAlignment(.trailing)
+        .focused($focused, equals: field)
+        .onChange(of: text) { _, newText in
+          value = parsed(newText)
         }
-        .fixedSize()
-      }
+        .onChange(of: value) { _, newValue in
+          guard !isEditing else { return }
+          text = newValue.map { $0.formatted(format) } ?? ""
+        }
+        .onChange(of: isEditing) { _, editing in
+          guard !editing else { return }
+          text = value.map { $0.formatted(format) } ?? ""
+        }
+        .onAppear {
+          text = value.map { $0.formatted(format) } ?? ""
+        }
     }
   }
 
-  @ViewBuilder
-  private func stepButton(_ delta: Double, range: ClosedRange<Double>?) -> some View {
-    if let range, focused == field {
-      Button {
-        value = min(max(value + delta, range.lowerBound), range.upperBound)
-      } label: {
-        Image(systemName: delta < 0 ? "minus" : "plus")
-          .font(.subheadline.weight(.semibold))
-          .frame(width: 44, height: 44)
-          .contentShape(.rect)
-      }
-      .buttonStyle(.borderless)
-      .disabled(delta < 0 ? value <= range.lowerBound : value >= range.upperBound)
-      .accessibilityLabel(delta < 0 ? "Decrease \(title)" : "Increase \(title)")
-    }
+  private func parsed(_ text: String) -> Double? {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return nil }
+    let normalized = trimmed.replacingOccurrences(of: ",", with: ".")
+    guard let value = Double(normalized), value.isFinite else { return nil }
+    return value
   }
 }
 
