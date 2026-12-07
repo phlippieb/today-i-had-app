@@ -60,6 +60,12 @@ struct HomeView: View {
       }
       
       Section {
+        NavigationLink {
+          EditMealView()
+        } label: {
+          CardLabel(title: "Add meal", usecase: .add)
+            .foregroundStyle(.tint)
+        }
         ForEach(store.meals.filter {
           Calendar.current.isDateInToday($0.date)
         }) { meal in
@@ -70,24 +76,15 @@ struct HomeView: View {
           }
         }
         NavigationLink {
-          EditMealView()
+          MealsLogView()
         } label: {
-          CardLabel(title: "Add meal", usecase: .add)
+          CardLabel(title: "All Meals", usecase: .mealsList)
             .foregroundStyle(.tint)
         }
       } header: {
         HStack {
           Image(systemName: "sun.min")
           Text("Today's Meals")
-        }
-      }
-      
-      Section {
-        NavigationLink {
-          MealsLogView()
-        } label: {
-          CardLabel(title: "All Meals", usecase: .mealsList)
-            .foregroundStyle(.tint)
         }
       }
     }

@@ -1,6 +1,10 @@
 import SwiftUI
 import Models
 
+// TODO: UI:
+// use colored dots to the left of each macro label throughout app (same colors as lines view)
+// also for macro summary views
+
 struct EditMealItemView: View {
   typealias OnSave = (MealItem) -> Void
   typealias OnDelete = () -> Void

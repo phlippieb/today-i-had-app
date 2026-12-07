@@ -7,7 +7,26 @@ import Models
 
 // TODO: Idea: use view navigation title as name text field?
 
-// TODO: As sheet, not pushed to stack? would then want to confirm on pull down after edits, not just dismiss and discard (unless empty for add)
+// TODO: Show as sheet, not pushed to stack? would then want to confirm on pull down after edits, not just dismiss and discard (unless empty for add)
+
+// TODO: Idea: more compact view using above:
+// - nav title = meal name, editable
+// - not a Form
+// - date and time pickers side-by-side below name
+// - instead of full macro summary view, a compact pill-based percent summary next to date/time
+// - most of screen is meal items list
+// - items are more compact: just name + macro percent pills; no disclosure indicator
+// - not sure where to put delete button; maybe in toolbar (probably not a frequently-used feature from this screen; easier from list views)
+// - toolbar could have other options, like duplicate, duplicate in today (if not in today); same options when long-pressing in list
+// - different layout for single-item vs multi-item:
+//   - single-item: edit macros directly here
+//   - multi-item: list items
+// - or:
+//   - always edit items inline, remove EditMealItemView, but
+//   - single-item meals: no name field (only meal has name); "add meal item" below the item
+//   - on tap "add meal item: first item gets a visible name field with meal name; second item added and name focused
+// - or some variation thereof, eg start with single item name focused + bind to meal name in title; become separately editable after adding second item, but keep meal name seeded as first item
+// - compact vs inline editing: maybe expand/collapse + focus textfield on tap
 
 struct EditMealView: View {
   fileprivate enum Mode {
