@@ -7,7 +7,8 @@ enum Symbol: String {
     case .focusPreviousField: .chevron_up
     case .focusNextField: .chevron_down
     case .macros: .chart_pie_fill
-    case .mealsList: .list_circle
+    case .mealsList: .book_closed
+    case .mealItemsList: .list_dash
     case .info: .info_circle
     case .measurements: .scalemass
     case .targets: .target
@@ -22,7 +23,8 @@ enum Symbol: String {
   case chevron_up = "chevron.up"
   case chevron_down = "chevron.down"
   case chart_pie_fill = "chart.pie.fill"
-  case list_circle = "list.circle"
+  case list_dash =  "list.dash"
+  case book_closed = "book.closed"
   case info_circle = "info.circle"
   case scalemass = "scalemass"
   case target = "target"
@@ -39,6 +41,7 @@ extension Symbol {
     case focusNextField
     case macros
     case mealsList
+    case mealItemsList
     case info
     case measurements
     case targets

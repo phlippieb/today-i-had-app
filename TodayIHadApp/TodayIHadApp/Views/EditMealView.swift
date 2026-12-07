@@ -63,7 +63,7 @@ struct EditMealView: View {
         }
       } header: {
         HStack {
-          Image(for: .mealsList)
+          Image(for: .mealItemsList)
           Text("Items")
         }
       }
@@ -72,7 +72,7 @@ struct EditMealView: View {
         MacrosSummaryView(macros: meal.macrosTotal)
       } header: {
         HStack {
-          Image(for: .info)
+          Image(for: .macros)
           Text("Macro Totals")
         }
       }
