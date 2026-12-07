@@ -144,9 +144,11 @@ struct ProfileView: View {
         Text("Macro Targets")
       }
     } footer: {
-      Text(
-        "Specify your target value for each macro. Target ranges are computed automatically."
-      )
+      if useSuggestedTargetMacros {
+        Text("Targets for each macro are suggested using your TDEE and Diet Goal.")
+      } else {
+        Text("Specify your targets for each macro. Ranges are computed automatically.")
+      }
     }
   }
   

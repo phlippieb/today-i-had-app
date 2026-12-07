@@ -4,7 +4,7 @@ import Models
 public func basalMetabolicRate(for measurements: BodyMeasurements) -> Calorie {
   .kcal(
     (measurements.weight.kilogram * 10)
-  + (measurements.height.meter * 62.5)
+  + (measurements.height.meter * 625) // 6.25 * height in cm
   - Double(measurements.age * 5)
   + measurements.sex.bmrAdjustment
   )

@@ -1,5 +1,5 @@
 import Testing
-@testable import Models
+@testable import Domain
 
 @Test func testTargetRanges() {
   #expect(that(100, .plusMinus(5), equals: 95...105))

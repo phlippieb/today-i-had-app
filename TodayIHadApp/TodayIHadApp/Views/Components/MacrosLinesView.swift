@@ -62,26 +62,40 @@ struct MacrosLinesView: View {
   
   private func bar(_ info: MacroInfo) -> some View {
     GeometryReader { geometry in
-      let p = progress(info)
-      let isOverTarget = p > 1
-      ZStack(alignment: .leading) {
-        Capsule()
-          .fill(isOverTarget ? info.color : info.color.opacity(0.15))
+      let p = max(progress(info), 0)
+      let step: CGFloat = 12
 
-        Capsule()
-          .fill(isOverTarget ? info.color.mix(with: .black, by: 0.24) : info.color)
-          .frame(width: geometry.size.width * barProgressWidth(for: p))
+      ZStack(alignment: .leading) {
+        if p <= 1 {
+          Capsule()
+            .fill(info.color.opacity(0.15))
+
+          Capsule()
+            .fill(info.color)
+            .frame(width: geometry.size.width * min(p, 1))
+        } else {
+          let completed = min(Int(floor(p + 0.0001)), 10)
+          let fraction = p - Double(completed)
+          let hasPartial = fraction > 0.0001
+          let backgroundCount = hasPartial ? completed : max(completed - 1, 1)
+
+          ForEach(0..<backgroundCount, id: \.self) { level in
+            Capsule()
+              .fill(info.color.mix(with: .black, by: min(Double(level) * 0.2, 0.8)))
+              .frame(width: max(geometry.size.width - CGFloat(level) * step, 0))
+          }
+
+          let progressLevel = backgroundCount
+          let progressFraction = hasPartial ? fraction : 1.0
+          let progressMaxWidth = max(geometry.size.width - CGFloat(progressLevel) * step, 0)
+
+          Capsule()
+            .fill(info.color.mix(with: .black, by: min(Double(progressLevel) * 0.2, 0.8)))
+            .frame(width: progressMaxWidth * min(CGFloat(progressFraction), 1))
+        }
       }
     }
     .frame(height: lineThickness)
-  }
-
-  private func barProgressWidth(for progress: Double) -> CGFloat {
-    let clamped = max(progress, 0)
-    guard clamped > 1 else { return min(clamped, 1) }
-    let fraction = clamped.truncatingRemainder(dividingBy: 1)
-    // e.g. 125% -> 25%, 222% -> 22%; exact multiples (200%) show full width.
-    return fraction == 0 ? 1 : CGFloat(fraction)
   }
   
   private func legend(_ info: MacroInfo) -> some View {

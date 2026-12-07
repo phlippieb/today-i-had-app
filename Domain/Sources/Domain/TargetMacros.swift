@@ -51,9 +51,9 @@ extension TargetRange {
       let original = self.bounds(target)
       let lower = Swift.min(target - original.lowerBound, min)
       let upper = Swift.min(original.upperBound - target, min)
-      let min = target - max(lower, min)
-      let max = (target + max(upper, min))
-      return min...(max > min ? max : min+1)
+      let lowerBound = target - max(lower, min)
+      let upperBound = target + max(upper, min)
+      return lowerBound...(upperBound > lowerBound ? upperBound : lowerBound + 1)
     }
   }
   
