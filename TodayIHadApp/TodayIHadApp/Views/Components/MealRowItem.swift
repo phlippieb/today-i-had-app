@@ -1,6 +1,15 @@
 import SwiftUI
 import Models
 
+// TODO: Idea:
+// Very compact, left-aligned layout:
+// - Name, truncated if needed
+// - Time only (no date; always clear from context)
+// - For kcals/macros: maybe just pills in macro colors with percent of daily target text inside
+// - Second line listing items: might not be needed
+
+// TODO: when displaying these, do hide disclosure indicators (from navigation item type)
+
 struct MealRowItem: View {
   let meal: Meal
   

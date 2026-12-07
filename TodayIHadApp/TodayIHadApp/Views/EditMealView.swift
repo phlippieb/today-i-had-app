@@ -1,6 +1,14 @@
 import SwiftUI
 import Models
 
+// TODO: Bug: time field is sometimes not pre-populated with current time
+
+// TODO: Focus name field on appear in add mode; same for edit item view
+
+// TODO: Idea: use view navigation title as name text field?
+
+// TODO: As sheet, not pushed to stack? would then want to confirm on pull down after edits, not just dismiss and discard (unless empty for add)
+
 struct EditMealView: View {
   fileprivate enum Mode {
     case add, edit
@@ -31,68 +39,11 @@ struct EditMealView: View {
   
   var body: some View {
     Form {
-      Section {
-        TextFieldRow(
-          title: "Meal Name",
-          field: Field.mealName,
-          focused: $focused,
-          text: $meal.name
-        )
-        DatePicker("Date", selection: $meal.date, displayedComponents: .date)
-        DatePicker("Time", selection: $meal.date, displayedComponents: .hourAndMinute)
-      }
-      
-      Section {
-        ForEach(meal.mealItems) { mealItem in
-          NavigationLink {
-            EditMealItemView(editing: mealItem, onSave: onSaveMealItem(_:)) {
-              onDeleteMealItem(mealItem)
-            }
-          } label: {
-            MealItemView(mealItem: mealItem)
-          }
-        }
-        .onDelete {
-          meal.mealItems.remove(atOffsets: $0)
-        }
-        NavigationLink {
-          EditMealItemView(onSave: onSaveMealItem(_:)) {}
-        } label: {
-          CardLabel(title: "Add Meal Item", usecase: .add)
-            .foregroundStyle(.tint)
-        }
-      } header: {
-        HStack {
-          Image(for: .mealItemsList)
-          Text("Items")
-        }
-      }
-      
-      Section {
-        MacrosSummaryView(macros: meal.macrosTotal)
-      } header: {
-        HStack {
-          Image(for: .macros)
-          Text("Macro Totals")
-        }
-      }
-      
+      detailsSection()
+      mealsListSection()
+      macrosSummarySection()
       if mode == .edit {
-        Section {
-          Button(role: .destructive) {
-            isDeleteConfirmationShown = true
-          } label: {
-            CardLabel(title: "Delete Meal", usecase: .delete)
-          }
-          .confirmationDialog(
-            "Delete Meal",
-            isPresented: $isDeleteConfirmationShown,
-            titleVisibility: .visible
-          ) {
-            Button("Delete", role: .destructive, action: onDelete)
-            Button("Cancel", role: .cancel) {}
-          }
-        }
+        deleteSection()
       }
     }
     .navigationTitle(mode.titleText)
@@ -101,6 +52,76 @@ struct EditMealView: View {
         .disabled(isSaveDisabled)
     }
     .toolbar { FormKeyboardToolbar(focused: $focused) }
+  }
+  
+  private func detailsSection() -> some View {
+    Section {
+      TextFieldRow(
+        title: "Meal Name",
+        field: Field.mealName,
+        focused: $focused,
+        text: $meal.name
+      )
+      DatePicker("Date", selection: $meal.date, displayedComponents: .date)
+      DatePicker("Time", selection: $meal.date, displayedComponents: .hourAndMinute)
+    }
+  }
+  
+  private func mealsListSection() -> some View {
+    Section {
+      ForEach(meal.mealItems) { mealItem in
+        NavigationLink {
+          EditMealItemView(editing: mealItem, onSave: onSaveMealItem(_:)) {
+            onDeleteMealItem(mealItem)
+          }
+        } label: {
+          MealItemView(mealItem: mealItem)
+        }
+      }
+      .onDelete {
+        meal.mealItems.remove(atOffsets: $0)
+      }
+      NavigationLink {
+        EditMealItemView(onSave: onSaveMealItem(_:)) {}
+      } label: {
+        CardLabel(title: "Add Meal Item", usecase: .add)
+          .foregroundStyle(.tint)
+      }
+    } header: {
+      HStack {
+        Image(for: .mealItemsList)
+        Text("Items")
+      }
+    }
+  }
+  
+  private func macrosSummarySection() -> some View {
+    Section {
+      MacrosSummaryView(macros: meal.macrosTotal)
+    } header: {
+      HStack {
+        Image(for: .macros)
+        Text("Macro Totals")
+      }
+    }
+  }
+  
+  private func deleteSection() -> some View {
+    Section {
+      Button(role: .destructive) {
+        isDeleteConfirmationShown = true
+      } label: {
+        CardLabel(title: "Delete Meal", usecase: .delete)
+      }
+      .confirmationDialog(
+        "Delete Meal",
+        isPresented: $isDeleteConfirmationShown,
+        titleVisibility: .visible
+      ) {
+        Button("Delete", role: .destructive, action: onDelete)
+        Button("Cancel", role: .cancel) {}
+      }
+    }
   }
   
   private func onSave() {

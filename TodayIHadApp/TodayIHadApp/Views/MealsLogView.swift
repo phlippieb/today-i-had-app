@@ -1,6 +1,9 @@
 import SwiftUI
 import Models
 
+// TODO: Idea (much later down the line): add a calendar view mode
+// TODO: Idea: show a mini macrosLines view for each day
+
 struct MealsLogView: View {
   @Environment(Store.self) private var store
   

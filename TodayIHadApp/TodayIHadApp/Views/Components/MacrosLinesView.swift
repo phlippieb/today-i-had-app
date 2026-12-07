@@ -2,6 +2,8 @@ import SwiftUI
 import Models
 import Domain
 
+// TODO: Bug: Looks weird for very low progress - value line not masked to background track
+
 struct MacrosLinesView: View {
   private typealias MacroInfo = (
     name: String,
@@ -121,10 +123,19 @@ struct MacrosLinesView: View {
     ? info.target.lowerBound
     : info.target.upperBound
     
+//    return ""
+//    + "\((percent * 100).formatted(precision: 0))% "
+//    + "(\(info.amount.formatted(precision: 1)) / "
+//    + "\(displayedTarget.formatted(precision: 1)) \(info.unit))"
+    
     return ""
-    + "\((percent * 100).formatted(precision: 0))% "
-    + "(\(info.amount.formatted(precision: 1)) / "
-    + "\(displayedTarget.formatted(precision: 1)) \(info.unit))"
+    + info.amount.formatted(precision: 1)
+    + " of "
+    + displayedTarget.formatted(precision: 1)
+    + info.unit
+    + " ("
+    + (percent * 100).formatted(precision: 0)
+    + "%)"
   }
   
   private func progress(_ info: MacroInfo) -> Double {
@@ -135,3 +146,5 @@ struct MacrosLinesView: View {
     : info.amount / info.target.upperBound
   }
 }
+
+// TODO: Extract progress calc to Domain

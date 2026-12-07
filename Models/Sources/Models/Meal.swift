@@ -1,5 +1,7 @@
 import Foundation
 
+// TODO: Add notes, sync as metadata? not sure how to avoid duplicates in HK correlations
+
 public struct Meal: Identifiable {
   public var id: UUID
   public var name: String

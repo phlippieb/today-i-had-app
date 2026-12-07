@@ -3,6 +3,13 @@ import Models
 import struct Health.Health
 import Domain
 
+// TODO: for measurements, an indicator of whether it is synced from HK
+// maybe also a last updated date/time/minutes ago
+
+// TODO: Bug: now, tapping the Age or Height fields doesn't focus anything. Weight still works, and can still
+// use keyboard toolbar to go up.
+
+
 struct ProfileView: View {
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
@@ -48,9 +55,9 @@ struct ProfileView: View {
   var body: some View {
     Form {
       aboutMeSection()
-      infoSection()
       targetMacrosSection()
       buttonsSection()
+      infoSection()
     }
     .listSectionSpacing(.custom(32))
     .navigationTitle("Profile")
@@ -289,6 +296,10 @@ struct ProfileView: View {
         Text("HealthKit")
       }
     } footer: {
+      // TODO: Better text;
+      // - if authorised, confirmation that you have authorised + you can authorise again if somethin aint right
+      // - else, you haven't authed yet + why we need it
+      // maybe not a card view? but a l/r - l = auth status, r = button text
       Text("Your personal and meal data is backed by Apple HealthKit. Authorise HealthKit to use the app.")
     }
   }
