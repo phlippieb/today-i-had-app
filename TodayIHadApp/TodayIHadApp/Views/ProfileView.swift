@@ -126,7 +126,7 @@ struct ProfileView: View {
       }
     } header: {
       HStack {
-        Image(systemName: "scalemass")
+        Image(for: .measurements)
         Text("About Me")
       }
     }
@@ -152,7 +152,7 @@ struct ProfileView: View {
         }
       } header: {
         HStack {
-          Image(systemName: "info.circle")
+          Image(for: .info)
           Text("Info")
         }
       } footer: {
@@ -178,7 +178,7 @@ struct ProfileView: View {
       }
     } header: {
       HStack {
-        Image(systemName: "target")
+        Image(for: .targets)
         Text("Macro Targets")
       }
     } footer: {
@@ -280,12 +280,12 @@ struct ProfileView: View {
           title: UserDefaultsManager().didRequestHealthKitAuthorization
           ? "Re-authorize HealthKit"
           : "Authorize HealthKit",
-          systemImage: "heart"
+          usecase: .healthKit
         )
       }
     } header: {
       HStack {
-        Image(systemName: "heart")
+        Image(for: .healthKit)
         Text("HealthKit")
       }
     } footer: {

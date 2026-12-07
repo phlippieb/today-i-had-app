@@ -58,12 +58,12 @@ struct EditMealView: View {
         NavigationLink {
           EditMealItemView(onSave: onSaveMealItem(_:)) {}
         } label: {
-          CardLabel(title: "Add Meal Item", systemImage: "plus.circle")
+          CardLabel(title: "Add Meal Item", usecase: .add)
             .foregroundStyle(.tint)
         }
       } header: {
         HStack {
-          Image(systemName: "list.circle")
+          Image(for: .mealsList)
           Text("Items")
         }
       }
@@ -72,7 +72,7 @@ struct EditMealView: View {
         MacrosSummaryView(macros: meal.macrosTotal)
       } header: {
         HStack {
-          Image(systemName: "info.circle")
+          Image(for: .info)
           Text("Macro Totals")
         }
       }
@@ -82,7 +82,7 @@ struct EditMealView: View {
           Button(role: .destructive) {
             isDeleteConfirmationShown = true
           } label: {
-            CardLabel(title: "Delete Meal", systemImage: "trash")
+            CardLabel(title: "Delete Meal", usecase: .delete)
           }
           .confirmationDialog(
             "Delete Meal",

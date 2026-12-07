@@ -77,7 +77,7 @@ struct EditMealItemView: View {
         )
       } header: {
         HStack {
-          Image(systemName: "chart.pie.fill")
+          Image(for: .macros)
           Text("Macros")
         }
       }
@@ -87,7 +87,7 @@ struct EditMealItemView: View {
           Button(role: .destructive) {
             isDeleteConfirmationShown = true
           } label: {
-            CardLabel(title: "Delete Meal Item", systemImage: "trash")
+            CardLabel(title: "Delete Meal Item", usecase: .delete)
           }
           .confirmationDialog(
             "Delete Meal Item",

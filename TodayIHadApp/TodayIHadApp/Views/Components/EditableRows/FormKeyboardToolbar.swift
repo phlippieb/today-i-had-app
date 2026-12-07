@@ -11,14 +11,14 @@ struct FormKeyboardToolbar<Field: Hashable & CaseIterable>: ToolbarContent {
       Button {
         move(by: -1)
       } label: {
-        Image(systemName: "chevron.up")
+        Image(for: .focusPreviousField)
       }
       .disabled(!canMove(by: -1))
 
       Button {
         move(by: 1)
       } label: {
-        Image(systemName: "chevron.down")
+        Image(for: .focusNextField)
       }
       .disabled(!canMove(by: 1))
 

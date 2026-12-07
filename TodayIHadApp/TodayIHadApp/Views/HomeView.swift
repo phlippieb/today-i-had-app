@@ -1,5 +1,6 @@
 import SwiftUI
 import Models
+import Domain
 
 struct HomeView: View {
   @Environment(Store.self) private var store
@@ -8,10 +9,25 @@ struct HomeView: View {
     @Bindable var store = store
     Form {
       Section {
-        MacrosLinesView(
-          macros: store.todaysMacros,
-          target: .init(macros: store.targetMacros)
-        )
+        if let target = store.targetMacros {
+          MacrosLinesView(
+            macros: store.todaysMacros,
+            target: target
+          )
+        } else if store.isLoadingMeasurements {
+          ProgressView()
+            .frame(maxWidth: .infinity, alignment: .center)
+        } else {
+          NavigationLink {
+            ProfileView(measurements: store.measurementsDraft)
+          } label: {
+            CardLabel(
+              title: "Complete your profile to see targets",
+              usecase: .profileIncomplete
+            )
+            .foregroundStyle(.tint)
+          }
+        }
       }
       
       Section {
@@ -27,7 +43,7 @@ struct HomeView: View {
         NavigationLink {
           EditMealView()
         } label: {
-          CardLabel(title: "Add meal", systemImage: "plus")
+          CardLabel(title: "Add meal", usecase: .add)
             .foregroundStyle(.tint)
         }
       } header: {
@@ -41,23 +57,21 @@ struct HomeView: View {
         NavigationLink {
           MealsLogView()
         } label: {
-          CardLabel(title: "All Meals", systemImage: "list.bullet")
+          CardLabel(title: "All Meals", usecase: .mealsList)
             .foregroundStyle(.tint)
         }
       }
     }
     .toolbar {
       NavigationLink {
-        ProfileView(measurements: .init(
-          height: store.bodyMeasurements.height,
-          weight: store.bodyMeasurements.weight,
-          age: store.bodyMeasurements.age,
-          sex: store.bodyMeasurements.sex,
-          activityLevel: store.bodyMeasurements.activityLevel,
-          dietGoal: store.bodyMeasurements.dietGoal
-        ))
+        ProfileView(measurements: store.measurementsDraft)
       } label: {
-        Text("Profile")
+        if let _ = try? store.measurementsDraft.validatedMeasurements().get(),
+           let _ = store.targetMacros {
+          Image(for: .profile)
+        } else {
+          Image(for: .profileIncomplete)
+        }
       }
     }
   }
