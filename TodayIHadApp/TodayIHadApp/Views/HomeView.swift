@@ -48,10 +48,14 @@ struct HomeView: View {
     }
     .toolbar {
       NavigationLink {
-        ProfileView(
-          bodyMeasurements: store.bodyMeasurements,
-          targetMacros: .init(macros: store.targetMacros)
-        )
+        ProfileView(measurements: .init(
+          height: store.bodyMeasurements.height,
+          weight: store.bodyMeasurements.weight,
+          age: store.bodyMeasurements.age,
+          sex: store.bodyMeasurements.sex,
+          activityLevel: store.bodyMeasurements.activityLevel,
+          dietGoal: store.bodyMeasurements.dietGoal
+        ))
       } label: {
         Text("Profile")
       }

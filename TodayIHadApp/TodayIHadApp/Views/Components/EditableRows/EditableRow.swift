@@ -26,6 +26,7 @@ import SwiftUI
 struct EditableRow<Field: Hashable, Value: View, Editor: View>: View {
   let title: String
   var summary: String?
+  var error: String?
   let field: Field
   @FocusState.Binding var focused: Field?
 
@@ -39,6 +40,7 @@ struct EditableRow<Field: Hashable, Value: View, Editor: View>: View {
   init(
     title: String,
     summary: String? = nil,
+    error: String? = nil,
     field: Field,
     focused: FocusState<Field?>.Binding,
     @ViewBuilder value: @escaping () -> Value,
@@ -46,6 +48,7 @@ struct EditableRow<Field: Hashable, Value: View, Editor: View>: View {
   ) {
     self.title = title
     self.summary = summary
+    self.error = error
     self.field = field
     self._focused = focused
     self.value = value
@@ -76,6 +79,11 @@ struct EditableRow<Field: Hashable, Value: View, Editor: View>: View {
         Text(summary)
           .font(.footnote)
           .foregroundStyle(.secondary)
+      }
+      if let error {
+        Text(error)
+          .font(.footnote)
+          .foregroundStyle(.red)
       }
     }
   }

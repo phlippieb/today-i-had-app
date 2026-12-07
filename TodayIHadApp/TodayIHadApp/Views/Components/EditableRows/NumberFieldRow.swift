@@ -4,6 +4,7 @@ struct NumberFieldRow<Field: Hashable, Format: ParseableFormatStyle>: View
 where Format.FormatInput == Double, Format.FormatOutput == String {
   let title: String
   var summary: String?
+  var error: String?
   @Binding var value: Double?
   let field: Field
   @FocusState.Binding var focused: Field?
@@ -20,9 +21,17 @@ where Format.FormatInput == Double, Format.FormatOutput == String {
     value.map { $0.formatted(format) } ?? ""
   }
 
+  private var parseError: String? {
+    guard isEditing else { return nil }
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty, parsed(trimmed) == nil else { return nil }
+    return "Enter a number."
+  }
+
   init(
     title: String,
     summary: String? = nil,
+    error: String? = nil,
     value: Binding<Double?>,
     field: Field,
     focused: FocusState<Field?>.Binding,
@@ -31,6 +40,7 @@ where Format.FormatInput == Double, Format.FormatOutput == String {
   ) {
     self.title = title
     self.summary = summary
+    self.error = error
     self._value = value
     self.field = field
     self._focused = focused
@@ -42,6 +52,7 @@ where Format.FormatInput == Double, Format.FormatOutput == String {
   init(
     title: String,
     summary: String? = nil,
+    error: String? = nil,
     value: Binding<Double>,
     field: Field,
     focused: FocusState<Field?>.Binding,
@@ -59,6 +70,7 @@ where Format.FormatInput == Double, Format.FormatOutput == String {
     self.init(
       title: title,
       summary: summary,
+      error: error,
       value: optionalValue,
       field: field,
       focused: focused,
@@ -71,6 +83,7 @@ where Format.FormatInput == Double, Format.FormatOutput == String {
     EditableRow(
       title: title,
       summary: summary,
+      error: parseError ?? error,
       field: field,
       focused: $focused
     ) {
